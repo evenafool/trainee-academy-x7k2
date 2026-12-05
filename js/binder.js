@@ -6,8 +6,10 @@ import { rewardForDay, rewardHTML, memberById } from './rewards.js';
 import { EGGS, eggState, secretCard, eggBoxes } from './eggs.js';
 import { esc, ic, speak } from './util.js';
 import { sfx } from './sound.js';
+import { IDOL_CARDS, idolCardHTML, ownedIdols } from './idolcards.js';
 
 const BOOKS = [
+  { id: 'idol', title: '偶像小卡冊', icon: 'star', cover: { color: '#e3d6ff', pattern: 'hearts' }, decos: ['mascot-love'] },
   { id: 'photo', title: '劇照小卡冊', icon: 'cards', cover: { color: '#ffd6e7', pattern: 'dots' }, decos: ['mascot-love'] },
   { id: 'memo', title: '回憶小物冊', icon: 'gift', cover: { color: '#fff1c4', pattern: 'check' }, decos: ['item-ribbon'] },
   { id: 'secret', title: 'SECRET 卡冊', icon: 'star', cover: { color: '#3b3561', pattern: 'stars' }, decos: ['item-moon'] },
@@ -36,6 +38,10 @@ function slotsOf(book, cardHTML) {
     const got = eggState();
     return EGGS.map((e) => ({ key: `secret-${e.id}`, r: secretCard(e), got: !!got[e.id], egg: e, at: got[e.id] }));
   }
+  if (book.id === 'idol') {
+    const have = ownedIdols();
+    return IDOL_CARDS.map((c) => ({ key: `i-${c.id}`, got: !!have[c.id], html: have[c.id] ? idolCardHTML(c) : '', idol: c, n: have[c.id]?.n || 0, at: have[c.id]?.at }));
+  }
   if (book.id === 'word') {
     const list = [...(s.cards || [])].reverse().map((c, i) => ({ key: `w${i}`, html: cardHTML(c, true), got: true, c }));
     const pad = Math.max(PER, Math.ceil(list.length / PER) * PER) - list.length;
@@ -55,13 +61,13 @@ function slotsOf(book, cardHTML) {
 }
 
 function coverHTML(book, cfg, slots, { mini = false } = {}) {
-  const ph = cfg.photo && slots.find((x) => x.key === cfg.photo && x.got && x.r);
+  const ph = (cfg.photo && slots.find((x) => x.key === cfg.photo && x.got && x.r)) || (book.id === 'idol' && [...slots].reverse().find((x) => x.got && x.idol?.rarity !== 'R')) || (book.id === 'idol' && slots.find((x) => x.got));
   const have = slots.filter((x) => x.got && !x.blank).length;
   const total = book.id === 'word' ? have : slots.length;
   return `<span class="bc pat-${cfg.pattern} ${isDark(cfg.color) ? 'dark' : ''} ${mini ? 'mini' : ''}" style="--bc:${cfg.color}">
     <span class="bc-rings" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="bc-title">${esc(cfg.title)}</span>
-    <span class="bc-window">${ph ? rewardHTML(ph.r) : `<span class="bc-empty">${ic(book.icon)}</span>`}</span>
+    <span class="bc-window">${ph ? (ph.html || rewardHTML(ph.r)) : `<span class="bc-empty">${ic(book.icon)}</span>`}</span>
     ${cfg.decos.map((d, i) => `<img class="bc-deco d${i}" src="assets/art/icons/${d}.webp" alt="" onerror="this.remove()">`).join('')}
     ${mini ? '' : `<span class="bc-count">${have}${book.id === 'word' ? ' 張' : `／${total}`}</span>`}
   </span>`;
@@ -144,6 +150,7 @@ function sleeveHTML(book, x, idx) {
   if (x.blank) return '<span class="bk-sl blank"></span>';
   const tag = x.day ? `<i class="bk-tag">${x.day}</i>` : '';
   if (x.got) return `<button type="button" class="bk-sl got" data-slot="${idx}">${x.html || rewardHTML(x.r)}${tag}</button>`;
+  if (book.id === 'idol') return `<button type="button" class="bk-sl empty" data-slot="${idx}" aria-label="還沒拿到"><span class="bk-ghost idol" style="--mc:${x.idol.m.color}"><b>?</b><small>${esc(x.idol.m.name)}・${x.idol.rarity}</small></span></button>`;
   const ghost = book.id === 'secret'
     ? `<span class="bk-ghost secret"><b>?</b><small>${esc(x.egg.zh)}</small></span>`
     : `<span class="bk-ghost"><b>${x.day}</b><small>第 ${x.day} 天</small></span>`;
@@ -155,7 +162,11 @@ function zoom(book, x) {
   if (!x || x.blank) return;
   let card = '';
   let info = '';
-  if (x.got && x.html) { card = x.html; info = ''; }
+  if (book.id === 'idol') {
+    card = idolCardHTML(x.idol, { big: true, locked: !x.got });
+    info = x.got ? `<b>${esc(x.idol.m.name)}・${esc(x.idol.m.group)}（${x.idol.rarity}）</b><small>擁有 ${x.n} 張・第一次抽到 ${fmtDate(x.at)}</small>` : `<b>還沒抽到</b><small>去「活動」轉今日扭蛋，有機會抽到！</small>`;
+  } else if (x.got && x.html) { card = x.html; info = ''; }
+
   else if (book.id === 'secret') {
     const m = memberById(x.egg.id);
     if (x.got) {

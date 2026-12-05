@@ -5,6 +5,7 @@ import { dayStr, ic, esc, pick, confetti, sparkleAt, flyText, listenOnce, speech
 import { sfx } from './sound.js';
 import { avatarState, PIECES, isUnlocked, myLookSVG, avatarHTML, CARD_BOX } from './avatar.js';
 import * as store from './store.js';
+import { drawIdol, idolCardHTML, idolCard } from './idolcards.js';
 
 const today = () => store.today();
 // 用日期算出固定的亂數：同一天每個人看到一樣的題目／幸運色
@@ -103,7 +104,7 @@ function drawGacha() {
   const s = store.get();
   const prize = rollGacha();
   e.gacha = today();
-  if (prize.kind === 'card') { prize.card = { key: pick(cardPool()), rarity: prize.rarity, at: Date.now() }; s.cards.push(prize.card); }
+  if (prize.kind === 'card') { const c = drawIdol(prize.rarity); prize.idol = c.id; prize.isNew = c.isNew; }
   if (prize.kind === 'ticket') e.tickets++;
   e.lastPrize = prize;
   store.addProgress(prize.kind === 'xp' ? prize.xp : 10, null, { title: '今日扭蛋' });
@@ -300,7 +301,7 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast }) {
   const nextStep = STEPS.find((x) => x.p > dp.pct);
   const isSun = new Date(d + 'T00:00:00').getDay() === 0;
   const gotPrize = e.gacha === d ? e.lastPrize : null;
-  const prizeHTML = (p) => !p ? '' : p.kind === 'card' ? `<div class="ev-prize-card">${cardHTML(p.card, true)}</div><b>抽到 ${p.rarity} 小卡！</b>`
+  const prizeHTML = (p) => !p ? '' : p.kind === 'card' ? `<div class="ev-prize-card">${idolCardHTML(idolCard(p.idol))}</div><b>${p.isNew ? '<em class="ev-new">NEW</em>' : ''}${esc(idolCard(p.idol)?.m.name || '')}的 ${p.rarity} 偶像小卡！</b>`
     : p.kind === 'ticket' ? `<div class="ev-ticket big">${ic('fire')}</div><b>補簽卡 ×1</b>` : `<div class="ev-xp">${ic('heart')}<b>+${p.xp}</b></div><b>應援值 +${p.xp}</b>`;
   // 火焰：7 天一排，今天亮或等著亮
   const flames = Array.from({ length: 7 }, (_, i) => {

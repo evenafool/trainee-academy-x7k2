@@ -198,3 +198,25 @@ dialog.ev-gc::backdrop { background: radial-gradient(circle at 50% 45%, rgba(120
 .gl-ic.gl-gacha .gl-tag { background: linear-gradient(180deg, #ffd25e, #ff9b3d); animation: glTagHop 1s ease-in-out infinite; }
 @keyframes glTagHop { 0%, 100% { transform: translateX(-50%); } 50% { transform: translateX(-50%) translateY(-3px) scale(1.1); } }
 .gc-cap:focus { outline: none; }
+
+/* 偶像小卡 */
+.ipc { position: relative; width: 120px; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--mc) 30%, #fff); box-shadow: 0 0 0 3px #fff, 0 0 0 5px color-mix(in srgb, var(--mc) 55%, #fff), 0 6px 14px rgba(90, 50, 130, .25); }
+.ipc.big { width: min(64vw, 260px); }
+.ipc img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ipc-rar { position: absolute; top: 6px; left: 6px; padding: 0 7px; border-radius: 999px; font: 900 11px/18px system-ui, sans-serif; color: #fff; background: rgba(60, 30, 90, .7); }
+.ipc.r-SR .ipc-rar { background: linear-gradient(90deg, #b48cff, #7ac8ff); }
+.ipc.r-SSR .ipc-rar { background: linear-gradient(90deg, #ff8fc8, #ffd25e, #7ac8ff); color: #4a2f6a; }
+.ipc-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 6px; background: linear-gradient(transparent, rgba(40, 20, 60, .65)); color: #fff; display: flex; align-items: baseline; gap: 5px; }
+.ipc-name b { font-size: 14px; } .ipc-name small { font-size: 9px; opacity: .85; letter-spacing: .05em; }
+.ipc.big .ipc-name b { font-size: 20px; } .ipc.big .ipc-name small { font-size: 12px; }
+.ipc-holo { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, .55) 38%, rgba(180, 220, 255, .35) 45%, rgba(255, 190, 240, .35) 52%, transparent 68%); background-size: 250% 100%; mix-blend-mode: screen; animation: ipcHolo 3.2s ease-in-out infinite; }
+.ipc.r-SR { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #b48cff, 0 0 14px rgba(180, 140, 255, .7); }
+.ipc.r-SSR { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #ffd25e, 0 0 20px rgba(255, 210, 94, .9); }
+@keyframes ipcHolo { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+.ipc.locked img { filter: brightness(0) opacity(.25); }
+.ipc.locked .ipc-holo { display: none; }
+.bk-sl .ipc { width: 100%; box-shadow: none; border-radius: 8px; }
+.bk-ghost.idol { background: color-mix(in srgb, var(--mc) 18%, #fff); }
+.ev-new { font-style: normal; margin-right: 4px; padding: 0 6px; border-radius: 6px; background: #ff5fa2; color: #fff; font-size: 12px; }
+.gc-prize .ipc { width: 150px; }
+.bk-sl .ipc-name { padding: 10px 5px 4px; } .bk-sl .ipc-name b { font-size: 11px; white-space: nowrap; } .bk-sl .ipc-name small { display: none; } .bk-sl .ipc-rar { font-size: 9px; line-height: 14px; padding: 0 5px; top: 4px; left: 4px; }
