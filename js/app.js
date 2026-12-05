@@ -15,7 +15,7 @@ import { renderFriends, friendCount } from './friends.js';
 import { initCloud, accountHTML, bindAccount, currentUser, onChats } from './cloud.js';
 import { renderChat, stopChat } from './chat.js';
 import { renderBinders } from './binder.js';
-import { renderEvents, eventsPending } from './events.js';
+import { renderEvents, eventsPending, gachaReady, seasonHTML, checkDebut } from './events.js';
 
 // 啟動時把課程、獎勵裡的暫定名換成孩子取的名字（改名後重新整理頁面就會重新套用）
 if (Object.keys(store.get().names || {}).length) {
@@ -304,7 +304,7 @@ views.home = () => {
     // 40 音＝唱歌專區：黑膠唱片按鈕（中間是韓文字、旁邊飄音符），一看就知道裡面有歌
     ...(hp.done && hp.sung === hp.stages ? [] : [{ href: '#/hangul', cls: 'gl-song', name: '節奏 40 音', badge: `${hp.sung}/${hp.stages}`, dot: dot('hangul', !(dd.tasks || []).includes('hangul')),
       html: `<i class="gl-disc"><b lang="ko">가</b></i><svg class="gl-note n1" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.8"/><circle cx="16.5" cy="15" r="2.8"/></svg><svg class="gl-note n2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17V4l6 3"/><circle cx="9.5" cy="17" r="2.8"/></svg>` }]),
-    { href: '#/events', icon: 'medal', name: '活動', badge: eventsPending() || '', cls: eventsPending() ? 'hot' : '' },
+    { href: '#/events', name: '活動', badge: eventsPending() || '', cls: `gl-gacha ${eventsPending() ? 'hot' : ''}`, tag: gachaReady() ? '抽' : '', html: `<img class="gl-mc" src="assets/art/icons/gacha-machine.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('img'),{className:'ic',src:'assets/art/icons/ui-gift.webp'}))">` },
     { href: '#/quiz/daily', icon: 'star', name: '每日10題', dot: dot('daily10', !did10) },
     { href: '#/practice', icon: 'cards', name: '練習區', badge: wrongN ? (wrongN > 99 ? '99+' : wrongN) : '', upd: newWrong },
   ];
@@ -327,6 +327,7 @@ views.home = () => {
   $app.innerHTML = `
     <section class="gl">
       <div class="gl-bg" aria-hidden="true" style="background-image:url('assets/art/bg-${lesson.lv.bg || 'practice'}.webp')"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      ${seasonHTML()}
       <header class="gl-top">
         <a class="gl-prof" href="#/me" aria-label="我的">
           <span class="gl-face">${myLookSVG({ box: HEAD_BOX, cls: 'face-svg' })}</span>
@@ -402,6 +403,7 @@ views.home = () => {
   const claimKey = `${today}:${claimable.map((r) => r.id).join(',')}${chestReady ? ',chest' : ''}`;
   let claimSeen = '';
   try { claimSeen = sessionStorage.getItem('claim.seen') || ''; } catch (e) { /* 略過 */ }
+  checkDebut();
   if (pending && !homeSheetOpen && (arrived || claimSeen !== claimKey)) openClaimPop(claimable, chestReady, claimKey);
   else if (arrived || homeSheetOpen) sheet.hidden = false;
   $app.querySelector('#glTasks').onclick = () => openSheet(true);

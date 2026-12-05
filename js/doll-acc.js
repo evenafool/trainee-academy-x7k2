@@ -11,7 +11,7 @@ const PLACE = {
   flowerclip: { x: 116, y: 66, w: 40, r: -25 },
   ribbon: { x: 112, y: 54, w: 52, r: -18 },
   // 頭飾：戴在頭頂
-  catband: { x: 170, y: 40, w: 150, r: -12 },
+  catband: { x: 172, y: 22, w: 146, r: -12 },
   headset: { x: 170, y: 72, w: 144, r: -12 },
   crown: { x: 170, y: 18, w: 72, r: -12 },
   beret: { x: 182, y: 22, w: 132, r: -10 },

@@ -3,6 +3,7 @@
 //   孩子用手指點那一條軌道：Perfect／Good／Miss、連擊、分數、結算畫面
 //   時間資料：assets/audio/song-<關>.json 的 ks（每個韓文字開始唱的秒數；tools/song-timing.py → tools/song-onset.py 產生）
 //   獎勵全部事先公開、不抽卡：舞台小卡（主角自己上卡）、稱號、音符造型（遊戲裡的飾品）
+import { weekStart } from './events.js';
 import * as store from './store.js';
 import { esc, ic, speak, stopSpeaking, confetti, reducedMotion } from './util.js';
 import { stopMusic, startMusic, sfx } from './sound.js';
@@ -493,6 +494,8 @@ export function renderSing($app, stageId) {
     // 舞台小卡的卡面用「第一次拿到 2 星時」的裝扮；以後更新成績也保留
     h.rhythm[st.id] = { best: Math.max(old.best, stat.score), stars: Math.max(old.stars, stars), combo: Math.max(old.combo, stat.max), fc: old.fc || (fc ? 1 : 0), plays: old.plays + 1, outfit: old.outfit || (stars >= 2 ? outfit : undefined) };
     if (!h.rhythm[st.id].outfit) delete h.rhythm[st.id].outfit;
+    // 活動頁的「節奏週排行」：記這週每首歌的最高分
+    { const e = (store.get().ev ??= { tickets: 1 }); const wk = weekStart(); if (e.rweek?.week !== wk) e.rweek = { week: wk }; e.rweek[st.id] = Math.max(e.rweek[st.id] || 0, stat.score); }
     // 原本的學習紀錄：聽過的字母、40 音首頁的「唱完」記號、+10 應援值
     h.heard ??= {};
     items.forEach((x) => { h.heard[x.ch] = true; });

@@ -91,3 +91,110 @@
 .ev-rep-grid b { font-size: 20px; }
 .ev-rep-grid small { font-size: 11px; color: #7a5a98; }
 .ev-rep-foot { margin: 10px 0 0; text-align: center; font-weight: 800; }
+
+/* 週末番外 */
+.ev-xt-art { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 2 / 1; background: #f2ecf8; }
+.ev-xt-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ev-extra.lock .ev-xt-art img { filter: blur(6px) grayscale(.4); }
+.ev-xt-lock { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; color: #fff; font-size: 18px; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.ev-xt-lock .ic { width: 40px; height: 40px; }
+.ev-xt-art em { position: absolute; left: 10px; bottom: 8px; font-style: normal; font-weight: 800; color: #fff; background: rgba(90, 50, 120, .7); padding: 3px 10px; border-radius: 999px; font-size: 13px; }
+.ev-xt-play { margin-top: 10px; display: grid; gap: 6px; justify-items: start; }
+.ev-xt-line { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 16px; background: #fff5fb; border: 2px solid #ffd3ea; animation: evPop .35s ease both; }
+.ev-xt-line b { font-size: 12px; color: #c2479a; }
+.ev-xt-line p { margin: 2px 0; font-weight: 700; color: #4a3366; }
+.ev-xt-line.w-me { background: #f0f6ff; border-color: #cfe2ff; }
+.ev-album { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; }
+.ev-album figure { margin: 0; flex: none; width: 120px; padding: 5px 5px 4px; background: #fff; border-radius: 8px; box-shadow: 0 3px 8px rgba(120,80,160,.2); transform: rotate(-2deg); }
+.ev-album figure:nth-child(even) { transform: rotate(2deg); }
+.ev-album img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 4px; display: block; }
+.ev-album figcaption { font-size: 10px; text-align: center; color: #7a5a98; font-weight: 700; margin-top: 3px; }
+
+/* 節奏週排行 */
+.ev-rk { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ev-rk li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: #f8f3ff; font-weight: 700; color: #4a3366; }
+.ev-rk li i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #e5d9f5; font-size: 12px; }
+.ev-rk li:nth-child(1) i { background: #ffd25e; } .ev-rk li:nth-child(2) i { background: #dfe3ea; } .ev-rk li:nth-child(3) i { background: #f2b98a; }
+.ev-rk li span { flex: 1; }
+.ev-rk li.me { background: linear-gradient(90deg, #ffe0f1, #f3e6ff); outline: 2px solid #ff9fd0; }
+
+/* 季節卡 */
+.ev-season.s-xmas { background: linear-gradient(160deg, #fff, #e3f3ff); }
+.ev-season.s-lunar { background: linear-gradient(160deg, #fff, #ffe3e0); }
+.ev-season.s-moon { background: linear-gradient(160deg, #fff, #fff2cf); }
+.ev-season.s-sakura { background: linear-gradient(160deg, #fff, #ffe6f2); }
+
+/* 首頁季節裝飾：飄落的雪／櫻花／燈籠／月亮光點 */
+.gl-season { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.gl-season i { position: absolute; top: -20px; left: calc(var(--i) * 7.3%); width: 10px; height: 10px; border-radius: 50%; background: #fff; opacity: .85; animation: glFall calc(7s + var(--i) * .45s) linear calc(var(--i) * -.9s) infinite; }
+.gl-season.s-sakura i { background: #ffc1dc; border-radius: 10px 0; }
+.gl-season.s-lunar i { width: 14px; height: 18px; border-radius: 6px; background: #ff5a4f; box-shadow: 0 0 8px #ffb35a; }
+.gl-season.s-moon i { width: 6px; height: 6px; background: #ffe58a; box-shadow: 0 0 8px #ffe58a; }
+@keyframes glFall { to { transform: translate(40px, 110vh) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gl-season { display: none; } }
+
+/* 出道之路 */
+.ev-road { position: relative; height: 18px; margin: 18px 6px 26px; border-radius: 999px; background: #f2ecf8; }
+.ev-road > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, #ffb3da, #b48cff); }
+.ev-road span { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #fff; border: 3px solid #d9c8ee; }
+.ev-road span.on { border-color: #ff5fa2; background: #ffd25e; }
+.ev-road span b { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: #8a6aa8; }
+
+/* 出道典禮 */
+dialog.ev-cere { position: fixed; inset: 0; margin: auto; height: fit-content; border: 0; padding: 0; background: transparent; width: 100%; max-width: 420px; }
+dialog.ev-cere::backdrop { background: rgba(30, 10, 50, .85); }
+.evc-stage { position: relative; display: grid; justify-items: center; gap: 10px; padding: 20px 16px 24px; border-radius: 26px; background: radial-gradient(ellipse at 50% 100%, #6a3fa8, #241040 70%); overflow: hidden; color: #fff; text-align: center; }
+.evc-light { position: absolute; top: -40px; width: 120px; height: 520px; background: linear-gradient(180deg, rgba(255, 240, 180, .55), transparent 80%); transform-origin: top center; animation: evcSweep 3s ease-in-out infinite alternate; }
+.evc-light.l1 { left: 0; } .evc-light.l2 { left: 40%; animation-delay: -1s; } .evc-light.l3 { right: 0; animation-delay: -2s; }
+@keyframes evcSweep { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+.evc-me { position: relative; height: 300px; width: 200px; animation: evPop .8s cubic-bezier(.3, 1.6, .5, 1) both; }
+.evc-me > * { height: 100%; width: auto; }
+.evc-t { position: relative; }
+.evc-t small { letter-spacing: .25em; color: #ffd25e; font-weight: 800; font-size: 12px; }
+.evc-t b { display: block; font-size: 26px; text-shadow: 0 0 12px #ff8fc8; }
+.evc-t p { margin: 4px 0 0; opacity: .9; }
+
+/* 新扭蛋機圖（有圖就用圖，沒圖退回 CSS 版） */
+.ev-machine { position: relative; }
+.ev-mc-img { display: block; width: 190px; margin: 0 auto -6px; filter: drop-shadow(0 8px 12px rgba(180, 100, 200, .3)); animation: evFloat 3s ease-in-out infinite; }
+.ev-machine:has(.ev-mc-img) { width: auto; }
+.ev-machine:has(.ev-mc-img) .ev-mc-css { display: none; }
+@keyframes evFloat { 50% { transform: translateY(-5px); } }
+.ev-gacha.spin .ev-mc-img { animation: evRattle .12s linear infinite; }
+@keyframes evRattle { 0% { transform: rotate(-4deg) scale(1.03); } 50% { transform: rotate(4deg) scale(1.03); } 100% { transform: rotate(-4deg) scale(1.03); } }
+
+/* 開獎儀式 */
+dialog.ev-gc { position: fixed; inset: 0; margin: auto; border: 0; padding: 0; background: transparent; width: min(100%, 420px); height: fit-content; max-height: 100vh; overflow: visible; }
+.ev-gc .gc-rays { position: fixed; top: 50%; }
+dialog.ev-gc::backdrop { background: radial-gradient(circle at 50% 45%, rgba(120, 60, 160, .75), rgba(25, 10, 45, .92)); }
+.gc-stage { position: relative; display: grid; justify-items: center; gap: 12px; padding: 30px 16px; text-align: center; color: #fff; }
+.gc-rays { position: absolute; left: 50%; top: 150px; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .18) 0 10deg, transparent 10deg 20deg); animation: gcSpin 12s linear infinite; opacity: .5; pointer-events: none; mask: radial-gradient(circle, #000 30%, transparent 68%); }
+.ev-gc.t-sr .gc-rays { background: repeating-conic-gradient(rgba(190, 150, 255, .35) 0 10deg, transparent 10deg 20deg); }
+.ev-gc.t-ssr .gc-rays { background: repeating-conic-gradient(#ff8fc8 0 6deg, #ffd25e 6deg 12deg, #7ac8ff 12deg 18deg, transparent 18deg 30deg); opacity: .6; }
+.ev-gc.opened .gc-rays { opacity: .95; animation-duration: 5s; }
+@keyframes gcSpin { to { transform: rotate(360deg); } }
+.gc-cap { position: relative; width: 210px; height: 210px; display: grid; place-items: center; cursor: pointer; animation: gcDrop .9s cubic-bezier(.3, 1.5, .5, 1) both, gcWobble 1s ease-in-out .9s infinite; }
+.gc-cap img { width: 100%; filter: drop-shadow(0 0 18px rgba(255, 220, 255, .8)); }
+.ev-gc.t-ssr .gc-cap img { filter: drop-shadow(0 0 26px #ffd25e); }
+.gc-ball { width: 150px; height: 150px; border-radius: 50%; background: linear-gradient(180deg, #fff 0 48%, #ff8fc8 52%); border: 5px solid #fff; }
+@keyframes gcDrop { from { transform: translateY(-120vh) rotate(-200deg); } }
+@keyframes gcWobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+.gc-cap.burst { animation: gcBurst .45s ease-out both; }
+@keyframes gcBurst { 0% { transform: scale(1); } 40% { transform: scale(1.25); filter: brightness(2.2); } 100% { transform: scale(.9); filter: brightness(1); } }
+.ev-gc.opened .gc-cap { animation: evPop .6s cubic-bezier(.3, 1.6, .5, 1) both; width: 170px; height: 170px; }
+.ev-gc.opened .gc-stage::before { content: ''; position: fixed; inset: 0; background: #fff; animation: gcFlash .6s ease-out forwards; pointer-events: none; }
+@keyframes gcFlash { from { opacity: .95; } to { opacity: 0; } }
+.gc-tip { margin: 0; font-weight: 800; font-size: 18px; animation: evFloat 1.2s ease-in-out infinite; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.gc-prize { position: relative; display: grid; justify-items: center; gap: 6px; padding: 14px 20px; border-radius: 20px; background: rgba(255, 255, 255, .95); color: #5a3d78; animation: evPop .6s .1s cubic-bezier(.3, 1.6, .5, 1) both; min-width: 200px; }
+.ev-gc.t-ssr .gc-prize { box-shadow: 0 0 0 4px #ffd25e, 0 0 30px #ffd25e; }
+.ev-gc.t-sr .gc-prize { box-shadow: 0 0 0 4px #c9a6ff, 0 0 24px #b48cff; }
+.gc-ok { position: relative; }
+
+/* 首頁「活動」按鈕：扭蛋機圖＋「抽」標籤會跳 */
+.gl-ic.gl-gacha .gl-ic-b { background: radial-gradient(circle at 50% 35%, #fff, #ffe3f3 60%, #ffc9e6); box-shadow: 0 0 0 3px #fff, 0 0 0 5px #ff9fd0, 0 6px 14px rgba(255, 95, 162, .45); }
+.gl-ic.gl-gacha .gl-mc { width: 118%; height: 118%; object-fit: contain; margin-top: -10%; animation: evFloat 2.4s ease-in-out infinite; }
+.gl-ic.gl-gacha.hot .gl-ic-b { animation: glGachaGlow 1.6s ease-in-out infinite; }
+@keyframes glGachaGlow { 50% { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #ffd25e, 0 0 18px #ffd25e; } }
+.gl-ic.gl-gacha .gl-tag { background: linear-gradient(180deg, #ffd25e, #ff9b3d); animation: glTagHop 1s ease-in-out infinite; }
+@keyframes glTagHop { 0%, 100% { transform: translateX(-50%); } 50% { transform: translateX(-50%) translateY(-3px) scale(1.1); } }
+.gc-cap:focus { outline: none; }

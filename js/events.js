@@ -1,9 +1,9 @@
 // 每日／每週活動：今日扭蛋、連續打卡火焰＋補簽卡、每日一句、今日幸運色、本週主題、週日成果卡
-import { WORDS } from './course.js';
+import { WORDS, LEVELS } from './course.js';
 import { DECKS } from './data.js';
 import { dayStr, ic, esc, pick, confetti, sparkleAt, flyText, listenOnce, speechMatches, sttOK } from './util.js';
 import { sfx } from './sound.js';
-import { avatarState, PIECES, isUnlocked, myLookSVG, CARD_BOX } from './avatar.js';
+import { avatarState, PIECES, isUnlocked, myLookSVG, avatarHTML, CARD_BOX } from './avatar.js';
 import * as store from './store.js';
 
 const today = () => store.today();
@@ -36,7 +36,7 @@ const THEMES = [
 ];
 const WEEK_GOAL = 5;
 export const weekTheme = () => THEMES[Math.floor((Date.parse(weekStart() + 'T00:00:00') / 864e5 + 3) / 7) % THEMES.length];
-const weekSessions = () => (store.get().history || []).filter((h) => h.t === 'session' && h.day >= weekStart() && !/扭蛋|幸運色|本週主題/.test(h.title || '')).length;
+const weekSessions = () => (store.get().history || []).filter((h) => h.t === 'session' && h.day >= weekStart() && !/扭蛋|幸運色|本週主題|番外|挑戰書|季節|典禮/.test(h.title || '')).length;
 
 // ───────── 今日幸運色：只挑你已經有的衣服顏色，保證穿得到 ─────────
 const COLORS = [
@@ -110,11 +110,12 @@ function drawGacha() {
   return prize;
 }
 
+export const gachaReady = () => ev().gacha !== today();
 // 首頁「活動」按鈕上的數字：今天還能領幾樣
 export function eventsPending() {
   const e = ev();
   const d = today();
-  return (e.gacha !== d) + (e.sentence !== d) + (e.lucky !== d) + (canRescue() ? 1 : 0) + (weekReady() ? 1 : 0);
+  return (e.gacha !== d) + (e.sentence !== d) + (e.lucky !== d) + (canRescue() ? 1 : 0) + (weekReady() ? 1 : 0) + (weekendOpen() && !(e.extras || {})[weekStart()] ? 1 : 0) + (season() && !(e.seasons || {})[season().id + new Date().getFullYear()] ? 1 : 0);
 }
 const weekReady = () => weekSessions() >= WEEK_GOAL && !ev().weeks[weekStart()];
 
@@ -138,6 +139,143 @@ function weekReport() {
   };
 }
 
+
+// ───────── 週末限定番外（週五～週日開放，每週一集）─────────
+const EXTRAS = [
+  { id: 'x1', title: '宿舍的宵夜時間', img: 'story-b3', lines: [
+    ['mina', '噓——大家都睡了嗎？', '쉿— 다들 자요?'], ['leo', '我帶了泡麵！三人份！', '라면 가져왔어요!'], ['seoyun', '練習生不能吃宵夜啦……', '연습생은 야식 안 돼요…'],
+    ['me', '一口就好，一口！', '한 입만요!'], ['mina', '那……我也一口。', '그럼… 나도 한 입.'], ['seoyun', '……給我一雙筷子。', '…젓가락 주세요.'] ] },
+  { id: 'x2', title: '練習室的怪聲音', img: 'story-b6', lines: [
+    ['leo', '你們有沒有聽到……音樂自己在響？', '음악 소리 들려요?'], ['me', '凌晨三點，練習室沒人啊！', '새벽 세 시인데!'], ['mina', '我、我們去看看……', '가, 가 볼까요…'],
+    ['seoyun', '門開了——', '문이 열렸어요—'], ['leo', '……是忘記關的手機鬧鐘。', '…휴대폰 알람이었어요.'], ['me', '嚇死我了啦！', '깜짝이야!'] ] },
+  { id: 'x3', title: '偷偷準備的生日驚喜', img: 'story-b9', lines: [
+    ['mina', '今天是 Seoyun 的生日，蛋糕藏好了嗎？', '케이크 숨겼어요?'], ['me', '藏在衣櫃裡！', '옷장에 숨겼어요!'], ['leo', '她回來了！快關燈！', '불 꺼요!'],
+    ['seoyun', '咦？怎麼這麼暗……', '어? 왜 이렇게 어두워요…'], ['me', '生日快樂！', '생일 축하해요!'], ['seoyun', '你們……我要哭了啦。', '나 울 것 같아요.'] ] },
+  { id: 'x4', title: '第一次自己搭地鐵', img: 'story-b12', lines: [
+    ['me', '去弘大要搭幾號線？', '홍대는 몇 호선이에요?'], ['mina', '二號線！綠色的那條。', '2호선이요! 초록색.'], ['leo', '等等，我們好像坐反方向了……', '반대 방향인 것 같아요…'],
+    ['seoyun', '沒關係，下一站換車！', '다음 역에서 갈아타요!'], ['me', '交通卡要記得嗶喔。', '교통카드 찍어요.'], ['mina', '迷路也是一種冒險！', '길 잃는 것도 모험이에요!'] ] },
+  { id: 'x5', title: '雨天的便利商店', img: 'story-b15', lines: [
+    ['leo', '下大雨了，雨傘賣完了！', '우산이 다 팔렸어요!'], ['me', '那我們一起撐這一把吧。', '같이 써요.'], ['mina', '四個人一把傘？', '네 명이 우산 하나?'],
+    ['seoyun', '擠一擠就好！', '꼭 붙어요!'], ['leo', '我的肩膀全濕了……', '어깨 다 젖었어요…'], ['me', '可是好好笑！', '그래도 너무 웃겨요!'] ] },
+];
+const WHO = { me: '我', mina: '敏雅', leo: 'Leo', seoyun: '瑞允' };
+export const weekendOpen = () => [0, 5, 6].includes(new Date(today() + 'T00:00:00').getDay());
+const weekIdx = () => Math.floor(Date.parse(weekStart() + 'T00:00:00') / 864e5 / 7);
+export const weekendExtra = () => EXTRAS[weekIdx() % EXTRAS.length];
+
+// ───────── 節奏 40 音週排行（本機模擬對手）─────────
+const SONG_IDS = ['v1', 'c1', 'c2', 'v2'];
+const SONG_NAME = { v1: '모음 노래', c1: '자음 노래', c2: '된소리 노래', v2: '이중 모음 노래' };
+export const weekSong = () => SONG_IDS[weekIdx() % SONG_IDS.length];
+const RIVALS = ['星星練習生', '小熊軟糖', '추추', 'Hana', '月亮兔', '跳跳虎'];
+function ranking(my) {
+  const wk = weekStart();
+  const list = RIVALS.map((n, i) => ({ name: n, score: 3000 + (hash(wk + n) % 9000) + i * 120 }));
+  list.push({ name: store.get().profile?.name || '我', score: my, me: true });
+  return list.sort((a, b) => b.score - a.score);
+}
+
+// ───────── 季節限定 ─────────
+export function season() {
+  const d = new Date(today() + 'T00:00:00');
+  const md = (d.getMonth() + 1) * 100 + d.getDate();
+  if (md >= 1201 && md <= 1231) return { id: 'xmas', name: '聖誕季', icon: 'gift', desc: '首頁下雪了！聖誕限定徽章' };
+  if (md >= 120 && md <= 220) return { id: 'lunar', name: '新年季', icon: 'fire', desc: '紅燈籠掛起來！新年限定徽章' };
+  if (md >= 910 && md <= 1005) return { id: 'moon', name: '秋夕季', icon: 'star', desc: '韓國中秋的大月亮！秋夕限定徽章' };
+  if (md >= 320 && md <= 420) return { id: 'sakura', name: '櫻花季', icon: 'heart', desc: '首頁飄櫻花！櫻花限定徽章' };
+  return null;
+}
+export function seasonHTML() {
+  const se = season();
+  if (!se) return '';
+  return `<div class="gl-season s-${se.id}" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>`;
+}
+
+// ───────── 出道進度＋典禮 ─────────
+const STEPS = [
+  { p: 10, name: '練習生登錄', sub: '正式成為練習生！' },
+  { p: 25, name: '第一次月末評價', sub: '評審說：「進步很多！」' },
+  { p: 50, name: '出道組候補', sub: '你被選進出道組了！' },
+  { p: 75, name: '出道曲錄音', sub: '你的聲音被錄進歌裡了' },
+  { p: 100, name: '出道舞台', sub: '燈光亮起，這是你的舞台！' },
+];
+export function debutProgress() {
+  const c = store.get().course?.cleared || {};
+  const done = LEVELS.filter((l) => c[l.id]).length;
+  return { done, total: LEVELS.length, pct: Math.round((done / LEVELS.length) * 100) };
+}
+// 首頁呼叫：剛跨過新的里程碑就辦一場典禮
+export function checkDebut() {
+  const e = ev();
+  e.debut ??= 0;
+  const { pct } = debutProgress();
+  const step = [...STEPS].reverse().find((x) => pct >= x.p && x.p > e.debut);
+  if (!step) return;
+  e.debut = step.p;
+  store.addProgress(step.p === 100 ? 300 : 50, null, { title: `出道典禮・${step.name}` });
+  showCeremony(step);
+}
+function showCeremony(step) {
+  document.querySelector('dialog.ev-cere')?.remove();
+  const box = document.createElement('dialog');
+  box.className = 'ev-cere';
+  box.innerHTML = `<div class="evc-stage"><i class="evc-light l1"></i><i class="evc-light l2"></i><i class="evc-light l3"></i>
+    <div class="evc-me">${avatarHTML()}</div>
+    <div class="evc-t"><small>DEBUT ROAD ${step.p}%</small><b>${step.name}</b><p>${step.sub}</p></div>
+    <button type="button" class="ev-go">${ic('star')}<b>收下 +${step.p === 100 ? 300 : 50}</b></button></div>`;
+  document.body.append(box);
+  box.querySelector('button').onclick = () => box.close();
+  box.addEventListener('close', () => box.remove(), { once: true });
+  if (box.showModal) box.showModal(); else box.setAttribute('open', '');
+  sfx('reward');
+  confetti(120, box);
+}
+
+
+// ───────── 扭蛋開獎儀式：扭蛋掉出來 → 搖一搖 → 點開 → 閃光＋獎品 ─────────
+function gachaCeremony(p, prizeHTML, done) {
+  const rare = p.kind === 'card' && p.rarity !== 'R';
+  const tier = p.rarity === 'SSR' ? 'ssr' : rare ? 'sr' : 'n';
+  const box = document.createElement('dialog');
+  box.className = `ev-gc t-${tier}`;
+  box.innerHTML = `<div class="gc-stage">
+      <i class="gc-rays"></i>
+      <div class="gc-cap" role="button" tabindex="0" aria-label="打開扭蛋">
+        <img class="gc-closed" src="assets/art/icons/${rare ? 'gacha-rare' : 'gacha-capsule'}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'gc-ball'}))">
+      </div>
+      <p class="gc-tip">點一下打開！</p>
+      <div class="gc-prize" hidden>${prizeHTML(p)}</div>
+      <button type="button" class="ev-go gc-ok" hidden>${ic('heart')}<b>收下</b></button>
+    </div>`;
+  document.body.append(box);
+  if (box.showModal) box.showModal(); else box.setAttribute('open', '');
+  sfx('tap');
+  const cap = box.querySelector('.gc-cap');
+  let opened = false;
+  const open = () => {
+    if (opened) return;
+    opened = true;
+    cap.classList.add('burst');
+    box.classList.add('opened');
+    sfx('reward');
+    setTimeout(() => {
+      cap.innerHTML = `<img src="assets/art/icons/gacha-open.webp" alt="" onerror="this.remove()">`;
+      box.querySelector('.gc-tip').hidden = true;
+      box.querySelector('.gc-prize').hidden = false;
+      box.querySelector('.gc-ok').hidden = false;
+      confetti(tier === 'ssr' ? 140 : tier === 'sr' ? 80 : 45, box);
+      const r = cap.getBoundingClientRect();
+      sparkleAt(r.left + r.width / 2, r.top + r.height / 2, tier === 'n' ? 10 : 22);
+      if (tier !== 'n') setTimeout(() => sfx('reward'), 400);
+    }, 450);
+  };
+  cap.onclick = open;
+  cap.onkeydown = (k) => { if (k.key === 'Enter' || k.key === ' ') open(); };
+  setTimeout(open, 5000); // 不點也會自己打開
+  box.querySelector('.gc-ok').onclick = () => box.close();
+  box.addEventListener('close', () => { box.remove(); done(); }, { once: true });
+}
+
 // ───────── 頁面 ─────────
 export function renderEvents($app, { backBar, cardHTML, speak, toast }) {
   const s = store.get();
@@ -150,6 +288,16 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast }) {
   const theme = weekTheme();
   const wk = weekSessions();
   const rep = weekReport();
+  const xt = weekendExtra();
+  const wkOpen = weekendOpen();
+  const xtDone = (e.extras ||= {})[weekStart()];
+  const song = weekSong();
+  const myBest = e.rweek?.week === weekStart() ? e.rweek[song] || 0 : 0;
+  const rank = ranking(myBest);
+  const myRank = rank.findIndex((x) => x.me) + 1;
+  const se = season();
+  const dp = debutProgress();
+  const nextStep = STEPS.find((x) => x.p > dp.pct);
   const isSun = new Date(d + 'T00:00:00').getDay() === 0;
   const gotPrize = e.gacha === d ? e.lastPrize : null;
   const prizeHTML = (p) => !p ? '' : p.kind === 'card' ? `<div class="ev-prize-card">${cardHTML(p.card, true)}</div><b>抽到 ${p.rarity} 小卡！</b>`
@@ -169,8 +317,9 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast }) {
     <article class="ev-card ev-gacha ${gotPrize ? 'done' : ''}">
       <h2>${ic('gift')} 今日扭蛋 <small>${streak >= 2 ? `連續 ${streak} 天・好運 UP` : '每天抽 1 次'}</small></h2>
       <div class="ev-machine" aria-hidden="true">
-        <div class="ev-globe">${['#ff8fc8', '#b48cff', '#7ac8ff', '#ffd25e', '#9fd77a', '#ff9f7a'].map((c, i) => `<i style="--c:${c};--i:${i}"></i>`).join('')}</div>
-        <div class="ev-base"><span class="ev-knob"></span><span class="ev-slot"></span></div>
+        <img class="ev-mc-img" src="assets/art/icons/gacha-machine.webp" alt="" onerror="this.remove()">
+        <div class="ev-mc-css"><div class="ev-globe">${['#ff8fc8', '#b48cff', '#7ac8ff', '#ffd25e', '#9fd77a', '#ff9f7a'].map((c, i) => `<i style="--c:${c};--i:${i}"></i>`).join('')}</div>
+        <div class="ev-base"><span class="ev-knob"></span><span class="ev-slot"></span></div></div>
       </div>
       <div class="ev-prize" id="evPrize">${prizeHTML(gotPrize)}</div>
       ${gotPrize ? '<p class="ev-note">明天再來抽！</p>' : `<button type="button" class="ev-go" id="evSpin">${ic('star')}<b>轉一下</b></button>`}
@@ -218,6 +367,35 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast }) {
       ${Object.keys(e.weeks).length ? `<div class="ev-badges">${Object.entries(e.weeks).map(([w, id]) => { const t = THEMES.find((x) => x.id === id) || THEMES[0]; return `<span style="--tc:${t.color}" title="${w}">${ic(t.icon)}<small>${t.name}</small></span>`; }).join('')}</div>` : ''}
     </article>
 
+    <article class="ev-card ev-extra ${wkOpen ? 'hot' : 'lock'}">
+      <h2>${ic('book')} 週末限定番外 <small>${wkOpen ? '週五～週日開放・本週限定劇照' : '每週五解鎖新的一集'}</small></h2>
+      <div class="ev-xt-art"><img src="assets/art/${xt.img}.webp" alt="" onerror="this.remove()">${wkOpen ? '' : `<span class="ev-xt-lock">${ic('lock')}<b>週五見</b></span>`}<em>${esc(xt.title)}</em></div>
+      ${!wkOpen ? '' : xtDone ? `<p class="ev-note">${ic('star')} 本週番外看完了，劇照收進下面的相簿</p>` : `<button type="button" class="ev-go" id="evExtra">${ic('book')}<b>看番外 +30</b></button>`}
+      <div class="ev-xt-play" id="evXt" hidden></div>
+      ${Object.keys(e.extras).length ? `<div class="ev-album">${Object.entries(e.extras).map(([w, id]) => { const x = EXTRAS.find((y) => y.id === id); return x ? `<figure><img src="assets/art/${x.img}.webp" alt=""><figcaption>${esc(x.title)}</figcaption></figure>` : ''; }).join('')}</div>` : ''}
+    </article>
+
+    <article class="ev-card ev-rank">
+      <h2>${ic('ko')} 節奏 40 音週排行 <small>本週指定曲：<b lang="ko">${SONG_NAME[song]}</b></small></h2>
+      <ol class="ev-rk">${rank.map((r, i) => `<li class="${r.me ? 'me' : ''}"><i>${i + 1}</i><span>${esc(r.name)}</span><b>${r.score.toLocaleString()}</b></li>`).join('')}</ol>
+      <div class="ev-row">
+        <a class="ev-go" href="#/hangul/sing-${song}">${ic('mic')}<b>${myBest ? '再挑戰' : '去打歌'}</b></a>
+        ${myBest ? `<button type="button" class="ev-go ghost" id="evDare">${ic('heart')}<b>送好友挑戰書${e.dare === weekStart() ? '' : ' +15'}</b></button>` : ''}
+      </div>
+      <p class="ev-hint">${myBest ? `你現在第 ${myRank} 名！` : '打一次指定曲就會上榜'}</p>
+    </article>
+
+    ${se ? `<article class="ev-card ev-season s-${se.id}">
+      <h2>${ic(se.icon)} 季節限定：${se.name} <small>${se.desc}</small></h2>
+      ${(e.seasons ||= {})[se.id + new Date().getFullYear()] ? `<p class="ev-note">${ic('medal')} ${se.name}徽章已收藏</p>` : `<button type="button" class="ev-go" id="evSeason">${ic('medal')}<b>領${se.name}徽章 +30</b></button>`}
+    </article>` : ''}
+
+    <article class="ev-card ev-debut">
+      <h2>${ic('trophy')} 出道之路 <small>${nextStep ? `下一站：${nextStep.name}（${nextStep.p}%）` : '你已經出道了！'}</small></h2>
+      <div class="ev-road"><i style="width:${dp.pct}%"></i>${STEPS.map((x) => `<span class="${dp.pct >= x.p ? 'on' : ''}" style="left:${x.p}%"><b>${x.p}%</b></span>`).join('')}</div>
+      <p class="ev-hint">上完 ${dp.done}／${dp.total} 課・每到一站都有典禮</p>
+    </article>
+
     <article class="ev-card ev-report ${isSun ? 'hot' : ''}">
       <h2>${ic('trophy')} 本週練習生報告 <small>${isSun ? '週日限定・截圖分享吧！' : '每週日最完整'}</small></h2>
       <div class="ev-rep" id="evRep">
@@ -244,21 +422,12 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast }) {
   const redraw = () => setTimeout(() => renderEvents($app, { backBar, cardHTML, speak, toast }), 1200);
 
   $('#evSpin')?.addEventListener('click', (ev2) => {
-    const btn = ev2.currentTarget;
-    btn.disabled = true;
+    ev2.currentTarget.disabled = true;
     const box = $('.ev-gacha');
     box.classList.add('spin');
     sfx('tap');
     const p = drawGacha();
-    setTimeout(() => {
-      box.classList.remove('spin');
-      box.classList.add('pop');
-      $('#evPrize').innerHTML = prizeHTML(p);
-      sfx('reward');
-      confetti(p?.rarity === 'SSR' ? 80 : 40);
-      fx($('#evPrize'));
-      redraw();
-    }, 1400);
+    setTimeout(() => { box.classList.remove('spin'); gachaCeremony(p, prizeHTML, () => renderEvents($app, { backBar, cardHTML, speak, toast })); }, 1300);
   });
   $('#evRescue')?.addEventListener('click', (x) => { if (rescue()) { sfx('reward'); fx(x.currentTarget, '火焰救回來了！'); confetti(30); redraw(); } });
   $app.querySelectorAll('.ev-say').forEach((b) => b.onclick = () => speak(b.dataset.say === 'ko' ? sent.ko : sent.en, b.dataset.say === 'ko' ? 'ko-KR' : 'en-US'));
@@ -291,6 +460,38 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast }) {
     e.weeks[weekStart()] = theme.id;
     e.tickets++;
     store.addProgress(50, null, { title: `本週主題・${theme.name}` });
+    sfx('reward'); fx(x.currentTarget, '徽章 GET！'); confetti(60); redraw();
+  });
+
+  $('#evExtra')?.addEventListener('click', (x) => {
+    x.currentTarget.hidden = true;
+    const box = $('#evXt');
+    box.hidden = false;
+    let i = 0;
+    const show = () => {
+      const [who, zh, ko] = xt.lines[i];
+      box.innerHTML = `<div class="ev-xt-line w-${who}"><b>${WHO[who]}</b><p>${esc(zh)}</p><button type="button" class="ev-say" lang="ko">${esc(ko)}</button></div><button type="button" class="ev-go" id="evXtNext">${i < xt.lines.length - 1 ? '下一句 ▶' : `${ic('star')}<b>收下番外劇照</b>`}</button>`;
+      box.querySelector('.ev-say').onclick = () => speak(ko, 'ko-KR');
+      box.querySelector('#evXtNext').onclick = (b) => {
+        if (++i < xt.lines.length) { sfx('tap'); show(); return; }
+        e.extras[weekStart()] = xt.id;
+        store.addProgress(30, null, { title: `週末番外・${xt.title}` });
+        sfx('reward'); fx(b.currentTarget, '+30'); confetti(50); redraw();
+      };
+    };
+    show();
+  });
+  $('#evDare')?.addEventListener('click', async (x) => {
+    const text = `🎤 挑戰書！我在練習生學院的「節奏 40 音」${SONG_NAME[song]} 拿到 ${myBest.toLocaleString()} 分，你能贏過我嗎？ ${location.origin}${location.pathname}#/events`;
+    try {
+      if (navigator.share) await navigator.share({ title: '節奏 40 音挑戰書', text });
+      else { await navigator.clipboard.writeText(text); toast('挑戰書已複製，貼給好友吧！'); }
+      if (e.dare !== weekStart()) { e.dare = weekStart(); store.addProgress(15, null, { title: '送出挑戰書' }); sfx('reward'); fx(x.currentTarget, '+15'); redraw(); }
+    } catch (err) { /* 取消分享 */ }
+  });
+  $('#evSeason')?.addEventListener('click', (x) => {
+    e.seasons[se.id + new Date().getFullYear()] = today();
+    store.addProgress(30, null, { title: `季節限定・${se.name}` });
     sfx('reward'); fx(x.currentTarget, '徽章 GET！'); confetti(60); redraw();
   });
   $('#evShare').onclick = async () => {
