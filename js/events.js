@@ -301,6 +301,9 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
   const s = store.get();
   const e = ev();
   const d = today();
+  // 測試模式（#/events/test）：每次進來都重置今天的扭蛋和鑰匙，可以一直抽
+  if (location.hash === '#/events/test' && e.gacha === d && !renderEvents.keep) { e.gacha = null; e.keys = null; store.save(); }
+  renderEvents.keep = false;
   const streak = streakNow();
   const lucky = luckyColor();
   const wearing = wearingLucky(lucky);
@@ -342,7 +345,7 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
         <div class="ev-base"><span class="ev-knob"></span><span class="ev-slot"></span></div></div>
       </div>
       <div class="ev-prize" id="evPrize">${prizeHTML(gotPrize)}</div>
-      ${gotPrize ? '<p class="ev-note">明天再來抽！</p>' : keyState().n >= KEYS_NEED ? `<button type="button" class="ev-go glow" id="evSpin">${ic('star')}<b>轉一下</b></button>`
+      ${gotPrize ? (location.hash === '#/events/test' ? `<button type="button" class="ev-go" onclick="location.reload()">${ic('star')}<b>測試：再抽一次</b></button>` : '<p class="ev-note">明天再來抽！</p>') : keyState().n >= KEYS_NEED ? `<button type="button" class="ev-go glow" id="evSpin">${ic('star')}<b>轉一下</b></button>`
         : `<div class="ev-keys">${Array.from({ length: KEYS_NEED }, (_, i) => `<i class="${i < keyState().n ? 'on' : ''}">🔑</i>`).join('')}<small>答對 ${KEYS_NEED} 題韓文，拿到鑰匙就能轉！</small></div><div class="ev-quiz" id="evQuiz"></div>`}
     </article>
 
@@ -484,7 +487,7 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
     box.classList.add('spin');
     sfx('tap');
     const p = drawGacha();
-    setTimeout(() => { box.classList.remove('spin'); gachaCeremony(p, prizeHTML, () => renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ })); }, 1300);
+    setTimeout(() => { box.classList.remove('spin'); gachaCeremony(p, prizeHTML, () => (renderEvents.keep = true, renderEvents)($app, { backBar, cardHTML, speak, toast, wrongQ })); }, 1300);
   });
   $('#evRescue')?.addEventListener('click', (x) => { if (rescue()) { sfx('reward'); fx(x.currentTarget, '火焰救回來了！'); confetti(30); redraw(); } });
   $app.querySelectorAll('.ev-say').forEach((b) => b.onclick = () => speak(b.dataset.say === 'ko' ? sent.ko : sent.en, b.dataset.say === 'ko' ? 'ko-KR' : 'en-US'));
