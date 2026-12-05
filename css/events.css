@@ -309,3 +309,10 @@ nav.ev-tiles:last-child { margin-bottom: 120px; }
 .ev-luck { margin: 10px 0 0; display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; background: #fff1e3; color: #d9661f; font-size: 12px; font-weight: 800; }
 .ev-luck .ic { width: 18px; height: 18px; }
 .ev-luck.dim { background: #f6f1fa; color: #9a83b0; }
+/* 卡冊封面：偶像小卡完整放進透明卡套（2:3），不裁切 */
+.bc-window:has(.ipc) { aspect-ratio: 2 / 3; padding: 6%; box-sizing: border-box; }
+.bc-window .ipc { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 8px; box-shadow: 0 2px 6px rgba(90, 50, 130, .25); }
+.bc-window .ipc img { object-fit: cover; object-position: 50% 20%; }
+.bc-window .ipc-rar { font-size: 8px; line-height: 13px; padding: 0 5px; top: 4px; left: 4px; }
+.bc-window .ipc-name { display: none; }
+.bc.mini .bc-window .ipc-rar { display: none; }
