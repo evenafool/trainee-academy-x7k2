@@ -336,22 +336,22 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
 
   // ───── 磁磚：一眼看到每個活動的狀態，點開才看細節（底部滑出）─────
   const TILES = [
-    { k: 'streak', icon: 'fire', name: '連續打卡', val: `${streak} 天`, hot: canRescue() || s.lastDay !== d, tint: '#ffe3cf' },
-    { k: 'sent', icon: 'speaker', name: '每日一句', val: e.sentence === d ? '完成 ✓' : '+20', hot: e.sentence !== d, tint: '#e6dcff' },
-    { k: 'lucky', icon: 'closet', name: '幸運色', val: lucky.name, hot: e.lucky !== d && wearing, sw: lucky.hex, tint: `color-mix(in srgb, ${lucky.hex} 28%, #fff)` },
-    { k: 'week', icon: theme.icon, name: theme.name, val: `${Math.min(wk, WEEK_GOAL)}／${WEEK_GOAL}`, hot: weekReady(), tint: `color-mix(in srgb, ${theme.color} 30%, #fff)` },
-    { k: 'extra', icon: wkOpen ? 'book' : 'lock', name: '週末番外', val: !wkOpen ? '週五開' : xtDone ? '看完 ✓' : 'NEW', hot: wkOpen && !xtDone, lock: !wkOpen, tint: '#ffe0ee' },
-    { k: 'rank', icon: 'ko', name: '節奏排行', val: myBest ? `第 ${myRank} 名` : '去打歌', hot: false, tint: '#dcefff' },
-    ...(se ? [{ k: 'season', icon: se.icon, name: se.name, val: (e.seasons || {})[se.id + new Date().getFullYear()] ? '已收藏' : '徽章', hot: !(e.seasons || {})[se.id + new Date().getFullYear()], tint: '#e0f4ff' }] : []),
-    { k: 'debut', icon: 'trophy', name: '出道之路', val: `${dp.pct}%`, hot: false, tint: '#fff1c4' },
-    { k: 'report', icon: 'medal', name: '本週報告', val: isSun ? '今天！' : '看看', hot: isSun, tint: '#f4e6ff' },
+    { g: 'day', k: 'streak', icon: 'fire', name: '連續打卡', val: `${streak} 天`, hot: canRescue() || s.lastDay !== d, tint: '#ffe3cf' },
+    { g: 'day', k: 'sent', icon: 'speaker', name: '每日一句', val: e.sentence === d ? '完成 ✓' : '+20', hot: e.sentence !== d, tint: '#e6dcff' },
+    { g: 'day', k: 'lucky', icon: 'closet', name: '幸運色', val: lucky.name, hot: e.lucky !== d && wearing, sw: lucky.hex, tint: `color-mix(in srgb, ${lucky.hex} 28%, #fff)` },
+    { g: 'week', k: 'week', icon: theme.icon, name: theme.name, val: `${Math.min(wk, WEEK_GOAL)}／${WEEK_GOAL}`, hot: weekReady(), tint: `color-mix(in srgb, ${theme.color} 30%, #fff)` },
+    { g: 'week', k: 'extra', icon: wkOpen ? 'book' : 'lock', name: '週末番外', val: !wkOpen ? '週五開' : xtDone ? '看完 ✓' : 'NEW', hot: wkOpen && !xtDone, lock: !wkOpen, tint: '#ffe0ee' },
+    { g: 'week', k: 'rank', icon: 'ko', name: '節奏排行', val: myBest ? `第 ${myRank} 名` : '去打歌', hot: false, tint: '#dcefff' },
+    ...(se ? [{ g: 'week', k: 'season', icon: se.icon, name: se.name, val: (e.seasons || {})[se.id + new Date().getFullYear()] ? '已收藏' : '徽章', hot: !(e.seasons || {})[se.id + new Date().getFullYear()], tint: '#e0f4ff' }] : []),
+    { g: 'me', k: 'debut', icon: 'trophy', name: '出道之路', val: `${dp.pct}%`, hot: false, tint: '#fff1c4' },
+    { g: 'me', k: 'report', icon: 'medal', name: '本週報告', val: isSun ? '今天！' : '看看', hot: isSun, tint: '#f4e6ff' },
   ];
   $app.innerHTML = `
   <section class="ev">
     ${backBar('#/home', '活動', ic('medal'))}
 
     <article class="ev-card ev-gacha ${gotPrize ? 'done' : ''}">
-      <h2>${ic('gift')} 今日扭蛋 <small>本週主打：${featuredSeries(weekIdx()).name}${streak >= 2 ? `・連續 ${streak} 天好運 UP` : ''}</small></h2>
+      <h2>${ic('gift')} 今日扭蛋 <small>每天 1 次・答對 3 題韓文就能轉・本週主打：${featuredSeries(weekIdx()).name}${streak >= 2 ? `・連續 ${streak} 天好運 UP` : ''}</small></h2>
       <div class="ev-machine" aria-hidden="true">
         <img class="ev-mc-img" src="assets/art/icons/gacha-machine.webp" alt="" onerror="this.remove()">
         <div class="ev-mc-css"><div class="ev-globe">${['#ff8fc8', '#b48cff', '#7ac8ff', '#ffd25e', '#9fd77a', '#ff9f7a'].map((c, i) => `<i style="--c:${c};--i:${i}"></i>`).join('')}</div>
@@ -362,9 +362,10 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
         : `<div class="ev-keys">${Array.from({ length: KEYS_NEED }, (_, i) => `<i class="${i < keyState().n ? 'on' : ''}">🔑</i>`).join('')}<small>答對 ${KEYS_NEED} 題韓文，拿到鑰匙就能轉！</small></div><div class="ev-quiz" id="evQuiz"></div>`}
     </article>
 
-    <nav class="ev-tiles" aria-label="活動">${TILES.map((t) => `<button type="button" class="ev-tile ${t.hot ? 'hot' : ''} ${t.lock ? 'lock' : ''}" data-open="${t.k}" style="--tint:${t.tint}">
+    ${[['day', 'fire', '每日任務', '每天都能做・領應援值'], ['week', 'star', '每週・限定活動', '這週限定，錯過就沒有'], ['me', 'trophy', '我的成長', '看看自己進步多少']].map(([g, icn, title, sub]) => `<h2 class="pz-sec ev-g-${g}">${ic(icn)} ${title}<small>${sub}</small></h2>
+    <nav class="ev-tiles" aria-label="${title}">${TILES.filter((t) => t.g === g).map((t) => `<button type="button" class="ev-tile ${t.hot ? 'hot' : ''} ${t.lock ? 'lock' : ''}" data-open="${t.k}" style="--tint:${t.tint}">
       <span class="ev-t-ic">${ic(t.icon)}${t.sw ? `<i class="ev-t-sw" style="background:${t.sw}"></i>` : ''}${t.hot ? '<i class="ev-t-dot"></i>' : ''}</span>
-      <b>${esc(t.name)}</b><small>${esc(t.val)}</small></button>`).join('')}</nav>
+      <b>${esc(t.name)}</b><small>${esc(t.val)}</small></button>`).join('')}</nav>`).join('')}
     <div class="ev-sheet" id="evSheet" hidden><div class="ev-sheet-in"><button type="button" class="ev-sheet-x" aria-label="關閉">✕</button><div class="ev-sheet-body"></div></div></div>
     <div class="ev-store" hidden>
     <article data-k="streak" class="ev-card ev-pop ev-streak">
