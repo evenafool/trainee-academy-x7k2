@@ -306,7 +306,6 @@ views.home = () => {
       html: `<i class="gl-disc"><b lang="ko">가</b></i><svg class="gl-note n1" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.8"/><circle cx="16.5" cy="15" r="2.8"/></svg><svg class="gl-note n2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17V4l6 3"/><circle cx="9.5" cy="17" r="2.8"/></svg>` }]),
     { href: '#/events', name: '活動', badge: eventsPending() || '', cls: `gl-gacha ${eventsPending() ? 'hot' : ''}`, tag: gachaReady() ? '抽' : '', html: `<img class="gl-mc" src="assets/art/icons/gacha-machine.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('img'),{className:'ic',src:'assets/art/icons/ui-gift.webp'}))">` },
     { href: '#/quiz/daily', icon: 'star', name: '每日10題', dot: dot('daily10', !did10) },
-    { href: '#/practice', icon: 'cards', name: '練習區', badge: wrongN ? (wrongN > 99 ? '99+' : wrongN) : '', upd: newWrong },
   ];
   // 像多鄰國一樣精簡：錯題本、單字庫、AI 老師都在「練習區」裡，首頁不重複放（錯題數掛在練習區上）
   const LEFT2 = [];
@@ -471,7 +470,6 @@ function langGroups(ex, dayN) {
     // 三語一起練：同一個字／句子，中文、英文、韓文一次看到、一起學
     { id: 'tri', name: '三語一起練', cls: 'pink', tiles: [
       { href: '#/game/match', icon: 'cards', name: '翻牌配對', sub: '圖＋中英韓' },
-      { href: '#/exam/bank', icon: 'book', name: '三語單字庫', sub: '國中 1,200 字・中英韓' },
       { href: '#/game/speed', icon: 'fire', name: '快問快答', sub: '英韓輪流說' },
       { href: '#/talk/drill', icon: 'mic', name: '語音特訓', sub: '英韓句子用說的' },
       { href: sub('meme'), icon: 'meme', name: '梗翻譯所', sub: '中文梗→英韓' },
@@ -481,7 +479,6 @@ function langGroups(ex, dayN) {
     { id: 'solo', name: '單一語言專區', cls: 'sky', tiles: [
       { href: '#/hangul', icon: 'ko', name: '節奏 40 音', sub: `字母・${hangulProgress().passed}／4 關` },
       { href: sub('ko'), icon: 'ko', name: '韓文題庫', sub: '追星韓語・TOPIK' },
-      { href: '#/exam/quiz', icon: 'star', name: '英文模擬小考', sub: '聽力・拼字' },
       { href: sub('en'), icon: 'en', name: '英文題庫', sub: '會考字彙・文法' },
       { href: sub('zh'), icon: 'zh', name: '國文題庫', sub: '成語・錯字・文言' },
     ] },
@@ -501,13 +498,17 @@ views.practice = () => {
   mountHost('practice');
   const wrongN = Object.keys(store.get().wrong).length;
   const ex = examStats();
+  const TINT = { pink: '#ffdbea', sky: '#d9ecff', mint: '#dff5e6' };
+  const tile = (t, tint) => `<a class="ev-tile" href="${t.href}"${t.ext ? ' target="_blank" rel="noopener"' : ''} style="--tint:${tint}">
+      <span class="ev-t-ic">${ic(t.icon)}${t.badge ? `<i class="pz-badge">${t.badge}</i>` : ''}</span><b>${esc(t.name)}</b><small>${esc(t.tag || '')}</small></a>`;
+  const groups = langGroups(ex, store.get().course?.day || 1);
+  const TAG = { '翻牌配對': '配對遊戲', '三語單字庫': '學新字', '快問快答': '搶答', '語音特訓': '開口說', '梗翻譯所': '翻譯梗', '打字聊天': 'AI 老師', '節奏 40 音': '韓文字母', '韓文題庫': '韓', '英文模擬小考': '小考', '英文題庫': '英', '國文題庫': '國' };
   $app.innerHTML = `
     ${backBar('#/home', '練習區')}
-    ${langGroups(ex, store.get().course?.day || 1).map((g) => langRowHTML(g, '', true)).join('')}
-    <h2 class="sec">${ic('map')} 複習</h2>
-    <a class="deck" href="#/map"><div class="emoji">${ic('map')}</div><div class="grow"><b>章節地圖・回放</b></div><div class="chev">›</div></a>
-    <a class="deck" href="#/quiz/daily"><div class="emoji">${ic('star')}</div><div class="grow"><b>每日 10 題</b></div><div class="chev">›</div></a>
-    <a class="deck" href="#/wrong"><div class="emoji">${ic('wrong')}</div><div class="grow"><b>錯題本</b>${wrongN ? `<small>${ic('wrong')} ${wrongN}</small>` : ''}</div><div class="chev">›</div></a>`;
+    <a class="pz-hero ${wrongN ? '' : 'calm'}" href="#/wrong"><span class="pz-hero-ic">${ic('wrong')}</span><span><small>錯題本</small><b>${wrongN ? `還有 ${wrongN} 題要複習` : '錯題全部清空了！'}</b><em>${wrongN ? '答對兩次就畢業' : '做練習答錯的題目會收在這裡'}</em></span>${wrongN ? '<i class="pz-hero-go">GO</i>' : ''}</a>
+    ${groups.map((g) => `<h2 class="pz-sec ${g.cls}">${ic(g.id === 'tri' ? 'star' : 'book')} ${esc(g.name)}</h2>
+      <nav class="ev-tiles">${g.tiles.map((t) => tile({ ...t, tag: TAG[t.name] }, TINT[g.cls] || TINT.pink)).join('')}</nav>`).join('')}
+`;
 };
 
 views.subject = (id) => {

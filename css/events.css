@@ -269,3 +269,27 @@ dialog.ev-gc::backdrop { background: radial-gradient(circle at 50% 45%, rgba(120
 .ev-sheet-x { position: absolute; top: 10px; right: 12px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; color: #8a6aa8; font-size: 16px; box-shadow: 0 2px 6px rgba(120, 80, 160, .2); cursor: pointer; }
 .ev-sheet-body .ev-card { box-shadow: none; border: 0; }
 .ev { gap: 16px; }
+
+/* ───── 練習區：今日推薦＋圖像磁磚 ───── */
+a.ev-tile { text-decoration: none; }
+.pz-hero { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 14px 16px; border-radius: 24px; text-decoration: none; color: #fff; background: linear-gradient(120deg, #ff8fc8, #b48cff); box-shadow: 0 5px 0 #c25ea8, 0 10px 20px rgba(200, 100, 200, .3); }
+.pz-hero:active { transform: translateY(3px); box-shadow: 0 2px 0 #c25ea8; }
+.pz-hero-ic { flex: none; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: #fff; }
+.pz-hero-ic .ic { width: 40px; height: 40px; }
+.pz-hero small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .1em; opacity: .9; }
+.pz-hero b { display: block; font-size: 19px; }
+.pz-hero em { font-style: normal; font-size: 12px; opacity: .9; }
+.pz-hero-go { margin-left: auto; font-style: normal; font-weight: 900; padding: 8px 14px; border-radius: 999px; background: #fff; color: #e2559e; animation: evFloat 1.4s ease-in-out infinite; }
+.pz-sec { display: inline-flex; align-items: center; gap: 6px; margin: 14px 0 8px; padding: 4px 14px 4px 8px; border-radius: 999px; font-size: 14px; color: #5a3d78; background: #ffe3f1; }
+.pz-sec.sky { background: #dcefff; } .pz-sec.mint { background: #dcf5e4; }
+.pz-sec .ic { width: 22px; height: 22px; }
+.pz-badge { position: absolute; top: -4px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ff4d8d; color: #fff; font: 900 11px/20px system-ui, sans-serif; font-style: normal; border: 2px solid #fff; }
+nav.ev-tiles:last-child { margin-bottom: 120px; }
+/* 考試頁：說明收進底部面板、證書橫向書架 */
+.ex-info { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 14px 0 100px; padding: 10px; border: 2px dashed #e0cff3; border-radius: 16px; background: transparent; font: inherit; font-size: 13px; font-weight: 700; color: #8a6aa8; cursor: pointer; }
+.ex-info .ic { width: 20px; height: 20px; }
+.ex-info-body h3 { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; font-size: 16px; color: #5a3d78; }
+.ex-info-body .ex-honest { margin-top: 16px; font-size: 13px; line-height: 1.6; color: #5a4a6a; }
+.ex-shelf { display: flex !important; overflow-x: auto; gap: 10px; padding: 4px 2px 10px; scroll-snap-type: x mandatory; }
+.ex-shelf > * { flex: 0 0 auto; width: 132px; scroll-snap-align: start; }
+.pz-hero.calm { background: linear-gradient(120deg, #c7ecd3, #bfe0ff); color: #3d5a4a; box-shadow: 0 5px 0 #9cc9b0; }

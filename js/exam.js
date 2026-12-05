@@ -467,8 +467,18 @@ function renderHub() {
       ${ring('en', 'en', st.enB, EXAM_TOTAL.enBasic, '英文基本字', enG)}
       ${ring('ko', 'ko', st.koA, EXAM_TOTAL.koA, '韓文初級字', koG)}
     </div>
-    <details class="ex-fold">
-      <summary>${ic('book')} 目標怎麼算？<i>›</i></summary>
+    <div class="ex-actions">
+      <a class="ex-btn big glow" href="#/exam/bank">${ic('book')}<b>單字庫</b><small>還有 ${bankLeft} 個新字</small></a>
+      <a class="ex-btn big" href="#/exam/quiz">${ic('star')}<b>模擬小考</b><small>10 題</small></a>
+    </div>
+
+    <div class="ex-ch"><b>${ic('medal')} 自家認證</b><span>${done}／${CERTS.length}</span><small>模擬考 ${Math.round(PASS * 100)} 分拿證書</small></div>
+    <div class="ex-certs ex-shelf">${CERTS.map((c) => certTile(c, st)).join('')}</div>
+
+    <button type="button" class="ex-info" id="exInfo">${ic('book')} 目標怎麼算？這些證書是什麼？</button>
+    <div class="ev-sheet" id="exSheet" hidden><div class="ev-sheet-in"><button type="button" class="ev-sheet-x" aria-label="關閉">✕</button><div class="ex-info-body">
+    <div class="ex-fold open">
+      <h3>${ic('book')} 目標怎麼算？</h3>
       <ul class="ex-goals">
         <li class="${st.enB >= 300 ? 'on' : ''}">英文・國小畢業：會聽讀說 300 字 ${st.enB >= 300 ? '✓' : `（還差 ${300 - st.enB}）`}</li>
         <li class="${st.spelled >= 180 ? 'on' : ''}">英文・國小拼寫：會拼 180 字（目前 ${st.spelled}）${st.spelled >= 180 ? '✓' : ''}</li>
@@ -476,23 +486,23 @@ function renderHub() {
         <li>英文・會考字表 2,000 字：目前 ${st.enAll} 字（App 內容到 ${fmt(mx.enAll)} 字，其餘製作中）</li>
         <li>韓文・A 級是韓國國立國語院「韓語學習用語彙」最基礎的一級，TOPIK I 的核心字（App 內容到 ${mx.koA} 字）</li>
       </ul>
-    </details>
-
-    <div class="ex-actions">
-      <a class="ex-btn big glow" href="#/exam/bank">${ic('book')}<b>單字庫</b><small>還有 ${bankLeft} 個新字</small></a>
-      <a class="ex-btn big" href="#/exam/quiz">${ic('star')}<b>模擬小考</b><small>10 題</small></a>
     </div>
 
-    <div class="ex-ch"><b>${ic('medal')} 自家認證</b><span>${done}／${CERTS.length}</span><small>模擬考 ${Math.round(PASS * 100)} 分拿證書</small></div>
-    <div class="ex-certs">${CERTS.map((c) => certTile(c, st)).join('')}</div>
-
-    <details class="glass ex-honest">
-      <summary>老實說：學完這套 App 能應付考試嗎？</summary>
+    <div class="ex-honest">
+      <h3>老實說：學完這套 App 能應付考試嗎？</h3>
       <p>學完全部內容，英文單字大約等於教育部「國中畢業至少 1,200 字」的量，也超過國小 300 字的目標；韓文大約是初級 A 級字的一半。</p>
       <p>但學校考試不只考單字，還有文法、句型、閱讀測驗和聽力。這個 App 的模擬考只考單字（英文：選擇、聽力、拼字、克漏字；韓文：選擇、聽力），可以當成考前的單字複習，不能代替學校的課本和考卷練習。</p>
       <p>這裡的證書是練習生學院的<b>自家認證</b>，不是官方證書。</p>
       <p class="small">字表出處：<a href="${MOE_URL}" target="_blank" rel="noopener">教育部《十二年國民基本教育課程綱要 語文領域─英語文》附錄五「參考字彙表」</a>；<a href="${NIKL_URL}" target="_blank" rel="noopener">韓國國立國語院（2003）「한국어 학습용 어휘 목록」</a>（公共누리第 1 類，標示出處使用）。</p>
-    </details>`;
+    </div>
+    </div></div></div>`;
+  const sh = $app.querySelector('#exSheet');
+  document.body.append(sh);
+  const close = () => { sh.hidden = true; };
+  $app.querySelector('#exInfo').onclick = () => { sh.hidden = false; };
+  sh.querySelector('.ev-sheet-x').onclick = close;
+  sh.onclick = (e) => { if (e.target === sh) close(); };
+  window.addEventListener('hashchange', () => sh.remove(), { once: true });
 }
 
 // 單字庫：主題清單
