@@ -28,7 +28,7 @@ export const HOSTS = {
     intro: ['我是露娜！快問快答就像上台，要大聲說出來！', '看到圖和中文，就用外語說出來，說對自動換下一題。', '卡住了就按「跳過」，60 秒內答越多越好！'],
     right: ['舞台感滿分！', '好聽！', '就是這樣！'], wrong: ['沒關係，下一題！', '深呼吸～再大聲一點'], streak: '台下開始尖叫了！連續答對！', end: '表演結束，台下好多掌聲！' },
   hangul: { who: 'mina', name: '敏雅', role: '韓文交換生',
-    intro: ['點卡片聽發音～'],
+    intro: ['這裡有 40 音節奏遊戲！跟著歌，字母落到圓框就點 ♪', '拿到星星可以換舞台小卡喔！', '點卡片聽發音～'],
     right: ['맞아요！答對了！', '發音好標準！', '대박！'], wrong: ['沒關係，再聽一次就記住了', '差一點點～'], streak: '連續答對！你有韓文天分！', end: '辛苦了！수고했어요！' },
   practice: { who: 'coach', name: '姜教練', role: '練習教練',
     intro: ['我是姜教練！今天想練哪一個？', '每完成一種練習都能蓋一個章，集滿 3 個章就達標！'], right: [], wrong: [], streak: '', end: '' },
@@ -81,21 +81,24 @@ export function mountHost(key, $root = document.body) {
   // 開場教學：一句一句講，點角色可以跳下一句
   let step = 0;
   let introTimer = null;
+  // 文字少一點：只自動說第一句（每頁每天一次），其他句子點老師才出來，不再一句接一句跳
   const nextTip = () => {
     clearTimeout(introTimer);
     if (step < h.intro.length) {
-      say(`${h.intro[step]}${step < h.intro.length - 1 ? '　（點我看下一句）' : ''}`, step ? 'cheer' : 'happy', 4200);
+      say(h.intro[step], step ? 'cheer' : 'happy', 4200);
       step++;
-      introTimer = setTimeout(nextTip, 4300);
     }
   };
+  const seenKey = `npc-seen-${key}`;
+  let firstToday = true;
+  try { firstToday = localStorage.getItem(seenKey) !== new Date().toDateString(); localStorage.setItem(seenKey, new Date().toDateString()); } catch { /* 無痕模式 */ }
   const off = () => { clearTimeout(timer); clearTimeout(introTimer); box.remove(); window.removeEventListener('hashchange', off); };
   activeOff = off;
   window.addEventListener('hashchange', off);
   const body = box.querySelector('.npc-body');
   body.onclick = () => (step < h.intro.length ? nextTip() : say(pick([...h.intro, ...(h.right.length ? h.right : [h.intro[0]])]), 'cheer'));
   body.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); body.click(); } };
-  setTimeout(nextTip, 300);
+  if (firstToday) setTimeout(nextTip, 300);
   const stopIntro = () => { clearTimeout(introTimer); step = h.intro.length; };
   return {
     say,

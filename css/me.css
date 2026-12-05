@@ -289,3 +289,14 @@ a.me-link small { font-size: 12px; color: #8a7563; }
 .fs-tip { margin: 0; font-size: 13px; opacity: .8; }
 .fs-at { opacity: .6; }
 @keyframes fsIn { from { transform: translateY(20px) scale(.96); opacity: 0; } }
+
+/* 精簡：等級差距膠囊、能力細項收合 */
+.me-lv-next { display: flex; justify-content: center; align-items: center; gap: 4px; font-weight: 800; }
+.me-lv-next .ic { width: 18px; height: 18px; }
+.me-sk-more { margin-top: 4px; }
+.me-sk-more > summary { list-style: none; display: flex; justify-content: center; align-items: center; gap: 4px; cursor: pointer; padding: 6px; border-radius: 12px; color: #a08b78; }
+.me-sk-more > summary::-webkit-details-marker { display: none; }
+.me-sk-more > summary .ic { width: 22px; height: 22px; }
+.me-sk-more > summary .chev { font-style: normal; font-weight: 900; transition: rotate .2s; }
+.me-sk-more[open] > summary .chev { rotate: 90deg; }
+.me-nums { grid-template-columns: repeat(2, 1fr); }

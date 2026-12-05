@@ -69,9 +69,18 @@ export function stopMusic() {
   musicTimer = null;
 }
 // 老師說話、孩子說話時，配樂降到很小聲
+let micOn = false;
 export function duck(on) {
   if (!ctx || !musicTimer) return;
-  musicBus.gain.setTargetAtTime(on ? MUSIC_VOL * 0.25 : MUSIC_VOL, ctx.currentTime, 0.25);
+  musicBus.gain.setTargetAtTime(micOn ? 0 : on ? MUSIC_VOL * 0.25 : MUSIC_VOL, ctx.currentTime, 0.25);
+}
+// 麥克風收音中（util.js 的 micEvent）：配樂完全靜音，免得音樂混進收音、蓋過孩子的聲音；收完恢復小聲
+if (typeof window === 'object') {
+  window.addEventListener('app:mic', (e) => {
+    micOn = !!e.detail;
+    if (!ctx || !musicTimer) return;
+    musicBus.gain.setTargetAtTime(micOn ? 0 : MUSIC_VOL * 0.25, ctx.currentTime, micOn ? 0.05 : 0.4);
+  });
 }
 export function setMusic(on) {
   store.get().settings.music = on;

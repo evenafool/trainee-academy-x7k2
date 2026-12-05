@@ -76,7 +76,7 @@ export function renderBinders($app, arg, { cardHTML }) {
   const fmt = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
   $app.innerHTML = `
     <section class="bk-shelfpage">
-      <header class="bk-top"><a class="fr-back" href="#/home" aria-label="回大廳">‹</a><b>我的小卡冊</b><span class="bk-total">${ic('cards')} ${have}</span></header>
+      <header class="bk-top"><a class="fr-back" href="#/home" aria-label="回首頁">‹</a><b>我的小卡冊</b><span class="bk-total">${ic('cards')} ${have}</span></header>
       <div class="bk-shelf">${all.map(({ b, cfg, slots }) => `<a class="bk-book" href="#/cards/${b.id}">${coverHTML(b, cfg, slots)}</a>`).join('')}</div>
       <p class="bk-tip">${ic('star')} 點卡冊打開，翻頁看小卡；打開後按「封面」可以自己設計</p>
       ${s.collection?.length ? `<details class="me-sec">

@@ -5,7 +5,7 @@
 //   #/talk/drill           語音特訓（舊字隨機抽考、舊句子再練一次）
 import { LEVELS, WORDS, STORIES, TEASERS, BADGES, INTROS } from './course.js';
 import * as store from './store.js';
-import { esc, ic, wic, pick, shuffle, sleep, speakAsync, stopSpeaking, ttsOK, dayStr, confetti } from './util.js';
+import { esc, ic, wic, pick, shuffle, sleep, speakAsync, stopSpeaking, ttsOK, dayStr, confetti, micEvent } from './util.js';
 import { rewardForDay, rewardHTML } from './rewards.js';
 import { sfx, duck } from './sound.js';
 import { openDrama, closeDrama, openStage, panelSrcs } from './drama.js';
@@ -256,8 +256,9 @@ async function hearSafe(my, lang, model) {
   }
 }
 
-// 收音改良：老師念完先等一下再開麥克風（避免切掉第一個字）、叮一聲提示、
-// 連續收音直到孩子說完停頓 1.2 秒；完全沒聲音時自動重開，最多聽 15 秒。
+// 收音改良：老師念完先等一下再開麥克風；麥克風「真的開始收音」（audiostart）才顯示「我在聽」＋叮一聲，
+// 孩子聽到叮才開口就不會被切掉第一個字（手機開麥克風要 0.3～1 秒）；收音時配樂完全靜音；
+// 連續收音直到孩子說完停頓 1.2 秒；完全沒聲音時自動重開（不再重複叮），最多聽 15 秒。
 function hear(my, lang, model) {
   if (my !== session) return Promise.reject(new Stop());
   wantTalk = false;
@@ -269,9 +270,18 @@ function hear(my, lang, model) {
     let quietTimer = null;
     let note = null;
     const started = Date.now();
+    let ready = false;
+    const showReady = () => {
+      if (ready || done || my !== session) return;
+      ready = true;
+      note = addCard('s', '我在聽，請說…', 'live');
+      setOrb('listening', lang === 'ko-KR' ? '用韓文說說看' : lang === 'en-US' ? '用英文說說看' : '用說的回答我');
+      sfx('ding');
+    };
     const finish = (val) => {
       if (done) return;
       done = true;
+      micEvent(false);
       clearTimeout(quietTimer);
       skipNow = againNow = null;
       try { rec?.abort(); } catch (e) { /* */ }
@@ -294,13 +304,15 @@ function hear(my, lang, model) {
       r.continuous = true;
       r.interimResults = true;
       r.maxAlternatives = 5;
+      r.onaudiostart = showReady;
       r.onresult = (e) => {
+        showReady();
         interim = '';
         for (const res of e.results) {
           if (res.isFinal) alts = [...res].map((a) => a.transcript);
           else interim += res[0].transcript;
         }
-        note.querySelector('.tbubble').textContent = alts[0] || interim || '我在聽，請說…';
+        if (note) note.querySelector('.tbubble').textContent = alts[0] || interim || '我在聽，請說…';
         stage?.heard(alts[0] || interim || '我在聽，請說…', true);
         clearTimeout(quietTimer);
         quietTimer = setTimeout(() => finish(), alts.length ? 1200 : 2200); // 說完停一下就結束
@@ -308,6 +320,7 @@ function hear(my, lang, model) {
       r.onerror = (e) => {
         if (e.error === 'no-speech' || e.error === 'aborted') return;
         done = true;
+        micEvent(false);
         clearTimeout(quietTimer);
         note?.remove();
         reject(new Error(e.error));
@@ -317,15 +330,15 @@ function hear(my, lang, model) {
         if (!alts.length && !interim && Date.now() - started < 15000) { startRec(); return; } // 沒聽到就再聽
         finish();
       };
-      try { r.start(); } catch (err) { done = true; reject(err); }
+      // 上一個辨識還沒完全放開麥克風時 start() 會丟錯：等一下再試，不要直接當成失敗
+      try { r.start(); } catch (err) { if (Date.now() - started < 3000) setTimeout(startRec, 300); else { done = true; micEvent(false); reject(err); } }
     };
     setTimeout(() => {
       if (my !== session) { finish(null); return; }
-      note = addCard('s', '我在聽，請說…', 'live');
-      setOrb('listening', lang === 'ko-KR' ? '用韓文說說看' : lang === 'en-US' ? '用英文說說看' : '用說的回答我');
-      sfx('ding');
       duck(true);
-      setTimeout(startRec, 180);
+      micEvent(true);
+      startRec();
+      setTimeout(showReady, 1500); // 沒有 audiostart 事件的瀏覽器：1.5 秒後當作準備好
     }, 300);
   });
 }
@@ -375,18 +388,48 @@ async function shadow(my, tally, text, lang, label) {
   return true;
 }
 
-// 開卡動畫：卡片翻面亮相，按「收下」放進收藏室
+// 開卡儀式：上完課跳出一張發光的卡背 → 點一下閃光翻面 → 光芒＋彩帶＋閃亮 → 收下飛進小卡冊
 async function revealReward(my, r) {
   if (my !== session) throw new Stop();
   const box = document.createElement('div');
-  box.className = 'reveal';
-  box.innerHTML = `<div class="reveal-box"><p class="reveal-title">${ic('gift')} 今天的獎勵</p><div class="reveal-card">${rewardHTML(r, { big: true })}</div><p class="reveal-name">${esc(r.name)}</p><button type="button" class="pill-btn strong">收下，放進收藏室</button></div>`;
+  box.className = 'reveal rv2';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', '今天的獎勵');
+  box.innerHTML = `<div class="rv-rays" aria-hidden="true"></div>
+    <div class="rv-stage">
+      <p class="reveal-title">${ic('gift')} 今天的獎勵</p>
+      <button type="button" class="rv-flip" aria-label="打開小卡">
+        <span class="rv-inner">
+          <span class="rv-back"><i>★</i></span>
+          <span class="rv-front">${rewardHTML(r, { big: true })}<i class="rv-shine"></i></span>
+        </span>
+        <img class="rv-hand" src="assets/art/icons/w-this.webp" alt="" onerror="this.remove()">
+      </button>
+      <p class="reveal-name">${esc(r.name)}</p>
+      <button type="button" class="rv-take">${ic('cards')}<b>收下</b></button>
+    </div>
+    <div class="rv-flash" aria-hidden="true"></div>`;
   $root.querySelector('.talk').append(box);
+  sfx('tap');
+  const flip = box.querySelector('.rv-flip');
+  // 第一步：點卡背（或等 4 秒自動打開）
+  await new Promise((res) => { flip.onclick = res; setTimeout(res, 4000); });
+  if (my !== session) { box.remove(); throw new Stop(); }
+  flip.onclick = null;
+  box.classList.add('open');
   sfx('reward');
+  confetti(60, box);
+  setTimeout(() => confetti(40, box), 700);
   if (ttsOK) speakAsync(`今天的獎勵是：${r.name}！`, 'zh-TW');
-  await new Promise((res) => { box.querySelector('button').onclick = res; });
+  const take = box.querySelector('.rv-take');
+  setTimeout(() => take.focus(), 900);
+  // 第二步：收下 → 卡片縮小飛走
+  await new Promise((res) => { take.onclick = res; });
+  box.classList.add('take');
+  sfx('stamp');
+  await sleep(650);
   box.remove();
-  addCard('t', `${r.name} 已經放進收藏室囉！`);
+  addCard('t', `${r.name} 已經放進小卡冊囉！`);
 }
 
 async function goalCheck(my, res) {
@@ -569,9 +612,18 @@ async function runLesson(my, lv, n) {
   return res;
 }
 
+// 手機上單字是一條橫列：正在教的字自動滑到中間（只左右滑，不動整頁）
+function stripTo(el) {
+  const p = el?.parentElement;
+  if (!p || p.scrollWidth <= p.clientWidth) return;
+  const er = el.getBoundingClientRect(), pr = p.getBoundingClientRect();
+  p.scrollTo({ left: p.scrollLeft + (er.left - pr.left) - (pr.width - er.width) / 2, behavior: 'smooth' });
+}
+
 // ───────── 延伸字快閃：剛剛劇情裡出現的考試常考字，聽一次、看例句、跟念英文 ─────────
 function markExtra(id) {
   q('#drillWords')?.querySelectorAll('.tword.ext').forEach((el) => el.classList.toggle('on', el.dataset.x === id));
+  stripTo(q('#drillWords .tword.on'));
 }
 async function runExtras(my, tally, lv, stepIdx) {
   const extras = (lv.extra || []).map((id) => WORDS[id]).filter(Boolean);
@@ -771,6 +823,7 @@ async function runBoss(my, lv) {
     setStep(1 + i);
     setSceneSrc(['assets/art/bg-stage.webp'], `${th.title}：第 ${i + 1}／${words.length} 個字`, w);
     q('#drillWords').querySelectorAll('.tword').forEach((el, k) => el.classList.toggle('on', k === i));
+    stripTo(q('#drillWords .tword.on'));
     await say(my, [[w.zh, 'zh-TW'], [w.ko, 'ko-KR'], [w.en, 'en-US']], `${w.zh}\n韓　${w.ko}（${w.kr}）\n英　${w.en}${w.note ? `\n小撇步：${w.note}` : ''}`);
     await practice(my, tally, w.ko, 'ko-KR', '跟我念：', `跟我念：${w.ko}（${w.kr}）`, 0.6);
   }
@@ -813,10 +866,10 @@ export function renderTalk($app, arg = '') {
   const title = mode === 'drill' ? '語音特訓' : mode === 'boss' ? `章末挑戰：${lv.theme}` : lv.title;
   const sub = mode === 'drill' ? '舊字隨機抽考' : mode === 'boss' ? `第 ${n} 章・主題單字特訓（${words.length} 個字）` : `第 ${n} 天・${mode === 'replay' ? '回放' : st.kind}`;
   $app.innerHTML = `
-    <section class="talk">
+    <section class="talk" data-mode="${mode}">
       <div class="talk-bg" aria-hidden="true" style="background-image:url(assets/art/bg-${mode === 'drill' ? 'practice' : lv.bg}.webp),url(assets/art/bg-practice.webp)"></div>
       <header class="talk-top">
-        <a class="back-btn" href="#/home">‹ 回大廳</a>
+        <a class="back-btn" href="#/home">‹ 回首頁</a>
         <div class="talk-title"><small>${esc(sub)}</small><b>${esc(title)}</b></div>
         <button class="pill-btn speed-btn" id="speedBtn" type="button"></button>
         <div class="steps" id="tSteps"></div>
@@ -835,11 +888,11 @@ export function renderTalk($app, arg = '') {
             <button class="pill-btn" id="skipBtn" type="button" hidden>跳過</button>
             <button class="pill-btn" id="stopTalkBtn" type="button" hidden>停止</button>
           </div>
-          <div class="done-bar" id="doneBar" hidden><a class="pill-btn strong" href="#/home">回大廳</a><a class="pill-btn" href="#/map">章節地圖</a><a class="pill-btn" href="#/talk/drill">語音特訓</a></div>
+          <div class="done-bar" id="doneBar" hidden><a class="pill-btn strong" href="#/home">回首頁</a><a class="pill-btn" href="#/map">章節地圖</a><a class="pill-btn" href="#/talk/drill">語音特訓</a></div>
         </section>
         <aside class="talk-words" id="drillWords">
           ${mode === 'lesson' ? `<div class="tprize"><small>${ic('gift')} 今天上完可以拿到</small>${rewardHTML(rewardForDay(n))}</div>` : ''}
-          ${mode === 'drill' ? '' : words.map((w) => `<div class="tword${mode === 'boss' ? ' mini' : ''}"><span class="tw-emoji">${wic(w)}</span><div><b>${esc(w.zh)}</b><div class="tw-ko">${esc(w.ko)}</div><small>${esc(w.en)}</small></div></div>`).join('')}
+          ${mode === 'drill' ? '' : words.map((w, i) => `<div class="tword tw-${i + 1}${mode === 'boss' ? ' mini' : ''}"><span class="tw-emoji">${wic(w)}</span><div><b>${esc(w.zh)}</b><div class="tw-ko">${esc(w.ko)}</div><small>${esc(w.en)}</small></div></div>`).join('')}
           ${(mode === 'lesson' || mode === 'replay') && lv.extra?.length ? `<div class="tx-head">${ic('star')} 延伸字</div>${lv.extra.map((id) => WORDS[id]).map((w) => `<div class="tword mini ext" data-x="${w.id}"><span class="tw-emoji">${wic(w)}</span><div><b>${esc(w.zh)}</b><small>${esc(w.ko)}・${esc(w.en)}</small></div></div>`).join('')}` : ''}
         </aside>
       </div>

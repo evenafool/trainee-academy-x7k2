@@ -85,19 +85,20 @@ function play(us) {
   if (hush()) queueTimer = setTimeout(go, 150);
   else go();
 }
-// 1.6 秒還沒開始念（引擎卡住、整句被吞）→ 重新念一次（只重試一次）
+// 2.5 秒還沒開始念（引擎卡住、整句被吞）→ 重新念一次（只重試一次）
+// 自然語音（Edge 的 Online、Chrome 的 Google）要從網路抓聲音，開頭比較慢：已經在念就不要重來，不然會念一半又重頭念
 function watchdog(us) {
   const u = us[0];
   if (!u || u.retried) return;
   let started = false;
   u.addEventListener('start', () => { started = true; });
   setTimeout(() => {
-    if (started || lastBatch !== us) return;
+    if (started || lastBatch !== us || speechSynthesis.speaking) return;
     u.retried = true;
     u.retrying = true;
     speechSynthesis.cancel();
     queueTimer = setTimeout(() => { u.retrying = false; us.forEach(fire); }, 150);
-  }, 1600);
+  }, 2500);
 }
 // 有語音清單、卻完全沒有這個語言的聲音 → 不念（避免用中文聲音亂念韓文）；清單還沒載入 → 照樣念
 const canSay = (lang) => !speechSynthesis.getVoices().length || !!voiceFor(lang);
@@ -115,13 +116,26 @@ export async function speakAsync(text, lang, rate) {
   }
   return speakOne(text, lang, rate);
 }
+// 修正「話沒講完就被切掉」：以前不管有沒有在念，時間一到（每字 0.16 秒估算）就放行下一句，
+// 自然語音念得比估算慢 → 下一句一開始就把這句切斷。現在：開始念了就一定等到念完（end），
+// 估算時間只用在「完全沒開始念」（沒有聲音的裝置、引擎卡住）的情況
 function speakOne(text, lang, rate) {
   return new Promise((resolve) => {
-    const fallback = setTimeout(resolve, (900 + String(text).length * 160) / Math.min(rate || 1, 1));
-    if (!ttsOK || !canSay(lang)) return;
+    const est = (900 + String(text).length * 160) / Math.min(rate || 1, 1);
+    if (!ttsOK || !canSay(lang)) { setTimeout(resolve, est); return; }
+    let over = false; let poll = 0;
+    const finish = () => { if (over) return; over = true; clearTimeout(timer); clearInterval(poll); resolve(); };
+    let timer = setTimeout(finish, est + 3000); // 一直沒開始念：估算時間＋3 秒後放行
     const u = utter(text, lang, rate);
-    u.onend = () => { clearTimeout(fallback); resolve(); };
-    u.onerror = () => { if (u.retrying) return; clearTimeout(fallback); resolve(); }; // 自己重試造成的中斷不算
+    u.addEventListener('start', () => {
+      clearTimeout(timer);
+      timer = setTimeout(finish, Math.max(est * 4, 20000)); // 保險：end 事件一直沒來
+      // 有些瀏覽器念完不發 end：引擎不在念了就算念完
+      clearInterval(poll);
+      poll = setInterval(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending) finish(); }, 300);
+    });
+    u.onend = finish;
+    u.onerror = () => { if (u.retrying) return; finish(); }; // 自己重試造成的中斷不算
     play([u]);
   });
 }
@@ -162,10 +176,16 @@ const norm = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 // 沒聽到聲音會自動重開，最多聽 maxMs；不管怎樣一定會結束（不會卡住）
 // ctl：傳一個空物件進來就是「按住說話」模式——不會因為停頓自動結束，
 //      要呼叫 ctl.stop()（放開，收尾後回傳）或 ctl.cancel()（取消，回傳空陣列＋cancel）
-export function listenOnce(lang, { maxMs = 9000, onInterim, ctl } = {}) {
+// 收音中：通知配樂完全靜音（sound.js 收這個事件），背景音樂不會混進麥克風
+export const micEvent = (on) => window.dispatchEvent(new CustomEvent('app:mic', { detail: !!on }));
+// onReady：麥克風「真的開始收音」（audiostart）時呼叫，提示孩子開口要等這個時候，不然第一個字會被切掉
+export function listenOnce(lang, { maxMs = 9000, onInterim, ctl, onReady } = {}) {
   return new Promise((resolve, reject) => {
     if (!Rec) return reject(new Error('unsupported'));
     stopSpeaking();
+    micEvent(true);
+    let ready = false;
+    const markReady = () => { if (ready) return; ready = true; onReady?.(); };
     const manual = !!ctl;
     let done = false;
     let alts = [];
@@ -179,6 +199,7 @@ export function listenOnce(lang, { maxMs = 9000, onInterim, ctl } = {}) {
     const finish = (cancel) => {
       if (done) return;
       done = true;
+      micEvent(false);
       clearTimeout(quiet);
       clearTimeout(hard);
       try { r?.abort(); } catch (e) { /* 已經停了 */ }
@@ -207,7 +228,9 @@ export function listenOnce(lang, { maxMs = 9000, onInterim, ctl } = {}) {
       r.continuous = true;
       r.interimResults = true;
       r.maxAlternatives = 5;
+      r.onaudiostart = markReady;
       r.onresult = (e) => {
+        markReady();
         interim = '';
         let head = carry;
         for (const res of e.results) {
@@ -222,6 +245,7 @@ export function listenOnce(lang, { maxMs = 9000, onInterim, ctl } = {}) {
       r.onerror = (e) => {
         if (e.error === 'no-speech' || e.error === 'aborted' || e.error === 'network') { if (e.error !== 'aborted') softErr = e.error; return; }
         done = true;
+        micEvent(false);
         clearTimeout(hard);
         reject(new Error(e.error));
       };
@@ -244,6 +268,7 @@ export function listenOnce(lang, { maxMs = 9000, onInterim, ctl } = {}) {
       try { r.start(); } catch (err) { setTimeout(start, 300); }
     };
     setTimeout(start, manual ? 60 : 250);
+    setTimeout(markReady, 1500); // 沒有 audiostart 事件的瀏覽器：1.5 秒後當作準備好
   });
 }
 // 相似度（最長共同子序列），容許發音有一點點不準

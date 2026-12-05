@@ -394,7 +394,7 @@ function finishRun() {
       <div class="actions">
         ${r.mode === 'bank' ? `<a class="btn primary big" href="#/exam/bank/${r.theme}" id="exAgain">${ic('book')} 再學 ${BATCH} 個</a>` : `<button type="button" class="btn primary big" id="exAgain">再考一次</button>`}
         <a class="btn big" href="#/exam">${ic('medal')} 考試準備度</a>
-        <a class="btn ghost" href="#/home">回大廳</a>
+        <a class="btn ghost" href="#/home">回首頁</a>
       </div>
     </section>`;
   // 同一個網址按連結不會觸發換頁，所以直接重開
@@ -456,7 +456,7 @@ function renderHub() {
       <div class="ex-ring ${cls}">
         <div class="ex-gauge" style="--p:${Math.min(100, (n / total) * 100)}"><span>${ic(icon)}<b>${n}</b><small>／${fmt(total)}</small></span></div>
         <b class="ex-ring-t">${unit}</b>
-        <span class="ex-chip">${g ? `${ic('star')} 下一關 ${fmt(g)}・差 ${fmt(g - n)}` : `${ic('trophy')} 全部達成`}</span>
+        <span class="ex-chip" aria-label="${g ? `下一關 ${fmt(g)}・差 ${fmt(g - n)}` : '全部達成'}">${g ? `<i class="ex-mini"><i style="width:${Math.round((n / g) * 100)}%"></i></i>${ic('star')}<b>${fmt(g)}</b>` : `${ic('trophy')}`}</span>
       </div>`;
   const done = CERTS.filter((c) => certStatus(c, st).state === 'done').length;
   $app.innerHTML = `

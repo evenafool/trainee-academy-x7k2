@@ -216,15 +216,15 @@ const AI_TEACHER_URL = 'https://claude.ai/artifact/4xmudADx2B7SvP23hLhcpE';
 
 function teacherLines(name, lesson) {
   const h = new Date().getHours();
-  const hello = h < 11 ? `早安，${name}！` : h < 18 ? `午安，${name}！` : `晚安，${name}！今天也辛苦了～`;
+  const hello = h < 11 ? `☀️ 早安，${name}！` : h < 18 ? `🌤️ 午安，${name}！` : `🌙 晚安，${name}！`;
   const st = STORIES[lesson.lv.id];
   const w = lesson.lv.words.map((id) => WORDS[id]);
+  // 台詞盡量短：一句話＋小圖示（文字太多小朋友不會看）
   return [
-    `${hello}今天第 ${lesson.n} 天，我們來上「${lesson.lv.title}」吧！`,
-    `今天的短劇是「${st.title}」，我好想快點講給你聽！`,
-    `今天只要學 3 個字：${w.map((x) => x.zh).join('、')}。很簡單的啦～`,
-    '練習生都是一點一點變強的。오늘도 화이팅！',
-    `${w[0].zh}的韓文是「${w[0].ko}」，跟我念一次？`,
+    `${hello}🎬 第 ${lesson.n} 集開演！`,
+    `今天 3 個字 👉 ${w.map((x) => x.zh).join('・')}`,
+    '오늘도 화이팅！💪',
+    `${w[0].zh} ＝「${w[0].ko}」🔊`,
   ];
 }
 
@@ -268,7 +268,7 @@ views.home = () => {
   const chestReady = allDone && !(dd.claimed || []).includes('chest');
   const pending = [...route, ...extra].filter((r) => r.done && !r.claimed).length + (chestReady ? 1 : 0);
   const doneN = route.filter((r) => r.done).length;
-  if (doneToday) lines.unshift('今天的課上完了，好棒！點左邊的「任務」領獎勵，或去練習區再玩一個吧！');
+  if (doneToday) lines.unshift('今天的課完成了 🎉');
 
   // 下面那顆大按鈕：永遠是「現在最該做的那一件事」
   const BIG = {
@@ -301,15 +301,13 @@ views.home = () => {
   const LEFT = [
     { id: 'glTasks', icon: 'gift', name: '任務', badge: pending || '', cls: pending ? 'hot' : '', dot: dot('tasks', !pending && !allDone) },
     // 40 音＝唱歌專區：黑膠唱片按鈕（中間是韓文字、旁邊飄音符），一看就知道裡面有歌
-    ...(hp.done && hp.sung === hp.stages ? [] : [{ href: '#/hangul', cls: 'gl-song', name: '唱 40 音', badge: `${hp.sung}/${hp.stages}`, dot: dot('hangul', !(dd.tasks || []).includes('hangul')),
+    ...(hp.done && hp.sung === hp.stages ? [] : [{ href: '#/hangul', cls: 'gl-song', name: '節奏 40 音', badge: `${hp.sung}/${hp.stages}`, dot: dot('hangul', !(dd.tasks || []).includes('hangul')),
       html: `<i class="gl-disc"><b lang="ko">가</b></i><svg class="gl-note n1" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.8"/><circle cx="16.5" cy="15" r="2.8"/></svg><svg class="gl-note n2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17V4l6 3"/><circle cx="9.5" cy="17" r="2.8"/></svg>` }]),
     { href: '#/quiz/daily', icon: 'star', name: '每日10題', dot: dot('daily10', !did10) },
-    wrongN ? { href: '#/quiz/review', icon: 'wrong', name: '錯題本', badge: wrongN > 99 ? '99+' : wrongN, upd: newWrong } : { href: '#/exam/bank', icon: 'book', name: '單字庫' },
-    { href: '#/practice', icon: 'cards', name: '練習區' },
+    { href: '#/practice', icon: 'cards', name: '練習區', badge: wrongN ? (wrongN > 99 ? '99+' : wrongN) : '', upd: newWrong },
   ];
-  const LEFT2 = [
-    { href: `${AI_TEACHER_URL}#day-${lesson.n}`, icon: 'chat', name: 'AI 老師', ext: true },
-  ];
+  // 像多鄰國一樣精簡：錯題本、單字庫、AI 老師都在「練習區」裡，首頁不重複放（錯題數掛在練習區上）
+  const LEFT2 = [];
   // 右邊：直排的活動橫幅（圖片卡＋緞帶標題）
   const BANNERS = [
     { href: '#/closet', img: 'assets/art/bn-closet.webp', name: '衣帽間', sub: fresh ? `新獲得 ${fresh} 樣` : '換造型', upd: newCloset },
@@ -317,6 +315,7 @@ views.home = () => {
     { href: '#/friends', img: 'assets/art/bn-friends.webp', name: '好友', sub: '聊天・彩蛋' },
     { href: '#/map', img: 'assets/art/bn-map.webp', name: '章節地圖', sub: '回放舊集數' },
   ];
+  // 章節地圖、好友常用，放在首頁右側顯眼的地方
   const banner = (b) => `<${b.href ? `a href="${b.href}"` : `button type="button" id="${b.id}"`} class="gl-bn ${b.cls || ''}" ${b.upd ? `data-upd="${b.upd.key}" data-n="${b.upd.n}"` : ''} aria-label="${b.name}">${red(b.upd?.key)}
       ${b.face ? `<span class="gl-bn-pic" style="background-image:url('${b.img}')"></span>` : `<img src="${b.img}" alt="" ${b.alt ? `onerror="this.onerror=null;this.src='${b.alt}'"` : ''}>`}
       ${b.play ? '<span class="gl-ep-play">▶</span>' : ''}${b.tag ? `<em class="gl-bn-tag">${b.tag}</em>` : ''}
@@ -396,7 +395,13 @@ views.home = () => {
   // 剛上完課回到首頁、或剛領完獎勵重畫：直接打開任務面板
   let arrived = false;
   try { arrived = sessionStorage.getItem('ta.arrive') === '1'; sessionStorage.removeItem('ta.arrive'); } catch (e) { /* 略過 */ }
-  if (arrived || homeSheetOpen) sheet.hidden = false;
+  // 有完成但還沒領的獎勵：回到首頁就直接跳出「領獎勵」彈窗，一個按鈕全部領完（關掉的話同一批不再跳）
+  const claimable = [...route, ...extra].filter((r) => r.done && !r.claimed);
+  const claimKey = `${today}:${claimable.map((r) => r.id).join(',')}${chestReady ? ',chest' : ''}`;
+  let claimSeen = '';
+  try { claimSeen = sessionStorage.getItem('claim.seen') || ''; } catch (e) { /* 略過 */ }
+  if (pending && !homeSheetOpen && (arrived || claimSeen !== claimKey)) openClaimPop(claimable, chestReady, claimKey);
+  else if (arrived || homeSheetOpen) sheet.hidden = false;
   $app.querySelector('#glTasks').onclick = () => openSheet(true);
   if (big.sheet) $app.querySelector('#glGo').onclick = () => openSheet(true);
   sheet.querySelector('#glSheetX').onclick = () => openSheet(false);
@@ -469,7 +474,7 @@ function langGroups(ex, dayN) {
     ] },
     // 沒辦法三語一起練的（只屬於一種語言的內容）才分開
     { id: 'solo', name: '單一語言專區', cls: 'sky', tiles: [
-      { href: '#/hangul', icon: 'ko', name: '韓文 40 音', sub: `字母・${hangulProgress().passed}／4 關` },
+      { href: '#/hangul', icon: 'ko', name: '節奏 40 音', sub: `字母・${hangulProgress().passed}／4 關` },
       { href: sub('ko'), icon: 'ko', name: '韓文題庫', sub: '追星韓語・TOPIK' },
       { href: '#/exam/quiz', icon: 'star', name: '英文模擬小考', sub: '聽力・拼字' },
       { href: sub('en'), icon: 'en', name: '英文題庫', sub: '會考字彙・文法' },
@@ -493,12 +498,11 @@ views.practice = () => {
   const ex = examStats();
   $app.innerHTML = `
     ${backBar('#/home', '練習區')}
-    <p class="pz-lead">同一個字，中文、英文、韓文一起學！每完成一種都能蓋一個章 ${ic('star')}</p>
     ${langGroups(ex, store.get().course?.day || 1).map((g) => langRowHTML(g, '', true)).join('')}
     <h2 class="sec">${ic('map')} 複習</h2>
-    <a class="deck" href="#/map"><div class="emoji">${ic('map')}</div><div class="grow"><b>章節地圖・回放</b><small>重看以前的短劇、重演對話（集章）</small></div><div class="chev">›</div></a>
-    <a class="deck" href="#/quiz/daily"><div class="emoji">${ic('star')}</div><div class="grow"><b>每日 10 題</b><small>錯題＋學過的字混在一起考，題目會念給你聽（集章）</small></div><div class="chev">›</div></a>
-    <a class="deck" href="#/wrong"><div class="emoji">${ic('wrong')}</div><div class="grow"><b>錯題本</b><small>${wrongN ? `${wrongN} 題等你複習` : '目前沒有錯題'}</small></div><div class="chev">›</div></a>`;
+    <a class="deck" href="#/map"><div class="emoji">${ic('map')}</div><div class="grow"><b>章節地圖・回放</b></div><div class="chev">›</div></a>
+    <a class="deck" href="#/quiz/daily"><div class="emoji">${ic('star')}</div><div class="grow"><b>每日 10 題</b></div><div class="chev">›</div></a>
+    <a class="deck" href="#/wrong"><div class="emoji">${ic('wrong')}</div><div class="grow"><b>錯題本</b>${wrongN ? `<small>${ic('wrong')} ${wrongN}</small>` : ''}</div><div class="chev">›</div></a>`;
 };
 
 views.subject = (id) => {
@@ -851,8 +855,6 @@ views.me = () => {
                 <span class="idc-name"><small>藝名 NAME</small><b>${esc(s.profile.name)}</b></span>
                 <span class="idc-row"><small>等級</small><em class="idc-rank">${esc(r.name)}</em><i lang="ko">${esc(r.ko)}</i></span>
                 <span class="idc-row"><small>學程</small><b>${esc(stageById(s.profile.stage).name)}</b></span>
-                <span class="idc-row"><small>編號</small><b class="mono">No.${esc(no)}</b></span>
-                <span class="idc-row"><small>入學</small><b>${esc(s.profile.joined)}</b></span>
               </span>
             </span>
             <span class="idc-foot"><span class="idc-bar"></span><span class="idc-holo">${ic('medal')}</span></span>
@@ -868,31 +870,31 @@ views.me = () => {
         <span class="me-lv-xp">${ic('heart')}<b>${s.xp}</b><small>應援值</small></span>
       </div>
       <div class="me-xpbar"><i style="width:${nextPct}%"></i><span>${r.next ? `${s.xp - r.xp} / ${r.next.xp - r.xp}` : 'MAX'}</span></div>
-      <p class="me-lv-next">${r.next ? `再 <b>${r.next.xp - s.xp}</b> 應援值升上「${esc(r.next.name)}」` : '已經是最高等級！'}</p>
-      <div class="me-road">${RANKS.map((x, i) => `<span class="mr-step ${i < r.idx ? 'done' : ''} ${i === r.idx ? 'now' : ''}"><i>${i <= r.idx ? ic('star') : ''}</i><b>${esc(x.name)}</b><small>${x.xp}</small></span>`).join('')}</div>
+      <p class="me-lv-next">${r.next ? `${ic('heart')}<b>${r.next.xp - s.xp}</b> → ${esc(r.next.name)}` : `${ic('trophy')} MAX`}</p>
+      <div class="me-road">${RANKS.map((x, i) => `<span class="mr-step ${i < r.idx ? 'done' : ''} ${i === r.idx ? 'now' : ''}"><i>${i <= r.idx ? ic('star') : ''}</i><b>${esc(x.name)}</b></span>`).join('')}</div>
     </section>
 
     <section class="me-panel me-skill" aria-label="能力值">
       <div class="me-ph"><b>${ic('trophy')} 能力值</b><span class="me-total">綜合 <em class="g-${grade(total)}">${grade(total)}</em></span></div>
       ${radar}
-      <ul class="me-sk">${SK.map((k) => `<li><span class="sk-ic">${ic(k.icon)}</span><span class="sk-t"><b>${k.name}</b><small>${k.how}</small></span><span class="sk-bar"><i style="width:${Math.max(3, k.v)}%"></i></span><em class="g-${grade(k.v)}">${grade(k.v)}</em></li>`).join('')}</ul>
+      <details class="me-sk-more"><summary aria-label="能力值細項">${ic('book')}<i class="chev">›</i></summary>
+      <ul class="me-sk">${SK.map((k) => `<li><span class="sk-ic">${ic(k.icon)}</span><span class="sk-t"><b>${k.name}</b></span><span class="sk-bar"><i style="width:${Math.max(3, k.v)}%"></i></span><em class="g-${grade(k.v)}">${grade(k.v)}</em></li>`).join('')}</ul>
+      </details>
     </section>
 
     <section class="me-panel me-nums" aria-label="成績">
       <span>${ic('mic')}<b>${days}</b><small>上完集數</small></span>
       <span>${ic('fire')}<b>${s.streak || 0}</b><small>連續天數</small></span>
-      <span>${ic('star')}<b>${s.stats.answered}</b><small>作答題數</small></span>
       <span>${ic('medal')}<b>${acc}%</b><small>正確率</small></span>
-      <span>${ic('cards')}<b>${cardsN}</b><small>收藏</small></span>
-      <span>${ic('chat')}<b>${friendCount()}</b><small>好友</small></span>
-      <a class="me-hist" href="#/history">${ic('book')}<span><b>學習歷程</b><small>每天練了什麼</small></span><i>›</i></a>
+      <span>${ic('cards')}<b>${cardsN}</b><small>小卡冊</small></span>
+      <a class="me-hist" href="#/history">${ic('book')}<span><b>學習歷程</b></span><i>›</i></a>
     </section>
 
-    ${currentUser() ? accountHTML() : `<button type="button" class="fr-login" id="cloudIn"><span class="g-logo">G</span><span><b>用 Google 登入</b><small>自動備份進度、換手機也不怕</small></span><i>›</i></button>`}
+    ${currentUser() ? accountHTML() : `<button type="button" class="fr-login" id="cloudIn"><span class="g-logo">G</span><span><b>用 Google 登入</b><small>☁️ 自動備份</small></span><i>›</i></button>`}
     <h2 class="sec me-set-h">設定</h2>
-    <a class="me-sec me-link" href="#/onboard">${ic('me')}<span><b>改藝名・學程・應援色</b><small>${esc(s.profile.name)}・${esc(stageById(s.profile.stage).name)}</small></span><i class="chev">›</i></a>
+    <a class="me-sec me-link" href="#/onboard">${ic('me')}<span><b>改藝名・學程・應援色</b></span><i class="chev">›</i></a>
     <details class="me-sec">
-      <summary>${ic('star')}<span><b>我的偶像世界</b><small>經紀公司、前輩女團、未來團名</small></span><i class="chev">›</i></summary>
+      <summary>${ic('star')}<span><b>我的偶像世界</b></span><i class="chev">›</i></summary>
     <form class="names-form" id="namesForm">
       <label>經紀公司名稱<input id="nAgency" maxlength="12" placeholder="${esc(DEFAULT_NAMES.agency)}" value="${esc(s.names?.agency || '')}"></label>
       <label>前輩女團名稱<input id="nGroup" maxlength="12" placeholder="${esc(DEFAULT_NAMES.group)}" value="${esc(s.names?.group || '')}"></label>
@@ -902,7 +904,7 @@ views.me = () => {
     </form>
     </details>
     <details class="me-sec">
-      <summary>${ic('speaker')}<span><b>聲音設定</b><small>配樂、音效、外語慢速念</small></span><i class="chev">›</i></summary>
+      <summary>${ic('speaker')}<span><b>聲音設定</b></span><i class="chev">›</i></summary>
       <div class="me-switches">
         <label class="sw"><span>輕柔配樂</span><input type="checkbox" id="setMusic" ${s.settings?.music !== false ? 'checked' : ''}><i></i></label>
         <label class="sw"><span>音效</span><input type="checkbox" id="setSfx" ${s.settings?.sfx !== false ? 'checked' : ''}><i></i></label>
@@ -910,7 +912,7 @@ views.me = () => {
       </div>
     </details>
     <details class="me-sec">
-      <summary>${ic('book')}<span><b>進度備份</b><small>${currentUser() ? '已自動備份到 Google 帳號' : '匯出、匯入、清除進度'}</small></span><i class="chev">›</i></summary>
+      <summary>${ic('book')}<span><b>進度備份</b>${currentUser() ? '<small>☁️ ✓</small>' : ''}</span><i class="chev">›</i></summary>
       <div class="row center" ${currentUser() ? 'hidden' : ''}><button class="btn" id="exportBtn">匯出進度</button><label class="btn">匯入進度<input type="file" id="importFile" accept=".json" hidden></label></div>
       <div class="actions">
         <button class="btn ghost danger" id="me-reset">清除所有進度</button>
@@ -978,6 +980,51 @@ views.history = () => {
     ${days.length ? days.map(dayBlock).join('') : '<div class="empty"><p>還沒有紀錄，上完第一堂課就會出現！</p><a class="btn primary" href="#/talk">去上課</a></div>'}`;
 };
 
+// 返回鍵：預設回 href；若是回到某個分頁（首頁・練習・考試…），改回「剛剛是從哪個分頁進來的」
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a.backlink, a.fr-back, a.dress-back');
+  const href = a?.getAttribute('href');
+  if (!a || !route.hub || !/^#\/(home|practice|exam)$/.test(href || '') || route.hub === href || route.hub === location.hash) return;
+  e.preventDefault();
+  location.hash = route.hub;
+}, true);
+
+// 領獎勵彈窗：完成的任務各 +10、今日寶箱 +30，按一下全部領
+function openClaimPop(items, chest, key) {
+  document.querySelector('dialog.claim-pop')?.remove();
+  const total = items.length * 10 + (chest ? 30 : 0);
+  const box = document.createElement('dialog');
+  box.className = 'claim-pop';
+  box.innerHTML = `<div class="cp-card">
+      <button type="button" class="cp-x" aria-label="關閉">✕</button>
+      <div class="cp-gift" aria-hidden="true">${ic('gift')}</div>
+      <ul class="cp-items">${items.map((r) => `<li>${ic(r.icon)}<b>+10</b></li>`).join('')}${chest ? `<li class="chest">${ic('trophy')}<b>+30</b></li>` : ''}</ul>
+      <button type="button" class="cp-go">${ic('heart')}<b>全部領取 +${total}</b></button>
+    </div>`;
+  document.body.append(box);
+  const seen = () => { try { sessionStorage.setItem('claim.seen', key); } catch (e) { /* 略過 */ } };
+  const off = () => { if (box.open) box.close(); };
+  window.addEventListener('hashchange', off);
+  box.addEventListener('close', () => { window.removeEventListener('hashchange', off); box.remove(); }, { once: true });
+  box.querySelector('.cp-x').onclick = () => { seen(); off(); };
+  box.addEventListener('cancel', seen);
+  box.querySelector('.cp-go').onclick = (e) => {
+    const rc = e.currentTarget.getBoundingClientRect();
+    let xp = 0;
+    for (const r of items) xp += store.claimTask(r.id);
+    if (chest) xp += store.claimTask('chest');
+    seen();
+    sfx('reward');
+    box.querySelector('.cp-card').classList.add('got');
+    sparkleAt(rc.left + rc.width / 2, rc.top, 14);
+    flyText(rc.left + rc.width / 2, rc.top, `+${xp} 應援值`);
+    confetti(40, box);
+    setTimeout(() => { off(); if (location.hash === '#/home' || location.hash === '') views.home(); }, 1100);
+  };
+  if (box.showModal) box.showModal(); else box.setAttribute('open', '');
+  sfx('tap');
+}
+
 function backBar(href, title, icon = '') {
   return `<div class="backbar"><a href="${href}" class="backlink">‹</a><b>${icon ? icon + ' ' : ''}${esc(title)}</b></div>`;
 }
@@ -999,7 +1046,10 @@ function route() {
   $nav.hidden = hideNav;
   // 子頁面也讓所屬的分頁亮著（例如 40 音、小遊戲 → 練習；衣帽間 → 我的）
   const PARENT_TAB = { hangul: 'practice', game: 'practice', subject: 'practice', deck: 'practice', wrong: 'practice', map: 'practice', quiz: 'practice', flash: 'practice', closet: 'me', history: 'me', chat: 'friends', onboard: 'me' };
-  const tab = PARENT_TAB[name] || name;
+  // 從哪一個分頁進來，就亮哪一個分頁、返回鍵也回到那裡（例如從練習區進 40 音，返回就回練習區）
+  const HUBS = ['home', 'practice', 'exam', 'cards', 'friends', 'me'];
+  if (HUBS.includes(name) && !arg) route.hub = `#/${name}`;
+  const tab = HUBS.includes(name) && !arg ? name : (route.hub?.slice(2) || PARENT_TAB[name] || name);
   document.body.dataset.view = views[name] ? name : 'home';
   $nav.querySelectorAll('a').forEach((a) => {
     const on = a.getAttribute('href') === `#/${tab}`;

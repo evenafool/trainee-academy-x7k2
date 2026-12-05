@@ -6,7 +6,7 @@ import { esc, ic, shuffle, speakAsync, stopSpeaking, toast, confetti, sleep, red
 import { sfx } from './sound.js';
 import { mountHost } from './npc.js';
 import { PICS, SECRETS, VOWELS, letterSVG, morphSVG, spoken } from './hangul-art.js';
-import { renderSing } from './hsing.js';
+import { renderSing, rhythmStars } from './hsing.js';
 import { avatarState, autoOutfit } from './avatar.js';
 const avatarOutfit = () => avatarState().outfit || autoOutfit();
 
@@ -69,7 +69,7 @@ const sylOf = (ch) => ALL.find((x) => x.ch === ch)?.syl || ch;
 const replay = (el) => { if (!el) return; el.classList.remove('play'); void el.getBoundingClientRect(); el.classList.add('play'); };
 
 // ───────── 總覽：四關＋拼字積木 ─────────
-// 40 音專區首頁：主要任務是「唱 40 音」（4 首原唱歌）；逐字卡片和拼字積木是加練
+// 40 音專區首頁：主要任務是「40 音節奏舞台」（4 首原唱歌的節奏遊戲）；逐字卡片和拼字積木是加練
 const SONGS = { v1: '모음 노래', c1: '자음 노래', c2: '된소리 노래', v2: '이중 모음 노래' };
 function renderHome() {
   const h = hState();
@@ -80,23 +80,25 @@ function renderHome() {
   const nextStage = STAGES.find((s) => !h.passed[s.id]);
   const glyphs = (s, n) => s.items.slice(0, n).map((it) => esc(it[0])).join('');
   $app.innerHTML = `
-    <div class="backbar"><a href="#/home" class="backlink">‹</a><b>${ic('ko')} 第 0 課：韓文 40 音</b></div>
+    <div class="backbar"><a href="#/home" class="backlink">‹</a><b>${ic('ko')} 節奏 40 音</b></div>
     <section class="hg-main">
       <header class="hg-main-head">
         <span class="hg-tag">${ic('star')} 主要任務</span>
-        <h2>${ic('mic')}唱 40 音</h2>
+        <h2>${ic('mic')}40 音節奏舞台</h2>
         <div class="hg-stars" aria-label="唱完 ${nSung}／${STAGES.length} 首">${STAGES.map((s) => `<i class="${sung[s.id] ? 'on' : ''}">★</i>`).join('')}</div>
       </header>
       <div class="hg-songs">
         ${STAGES.map((s, i) => `
           <a class="hg-song tone-${s.id} ${sung[s.id] ? 'done' : ''} ${nextSong?.id === s.id ? 'next' : ''}" href="#/hangul/sing-${s.id}" aria-label="${esc(s.title)}・${SONGS[s.id] || ''}">
-            <span class="hg-song-pic">
-              <span class="hg-cover" lang="ko" aria-hidden="true">${s.items.slice(0, 6).map((it, k) => `<i class="g${k}">${esc(it[0])}</i>`).join('')}</span>
+            <span class="hg-song-pic rg-entry">
+              <img class="hg-song-art" src="assets/art/card/stage-${s.id}.webp" alt="" loading="lazy">
               <span class="hg-song-no">${i + 1}</span>
+              <i class="hg-song-key ${VOWELS.has(s.items[0][0]) ? 'v' : 'c'}" lang="ko" aria-hidden="true">${esc(s.items[0][0])}</i>
+              <span class="hg-song-lanes" aria-hidden="true"><i></i><i></i><i></i></span>
             </span>
             ${sung[s.id] ? `<span class="hg-song-badge">${ic('medal')}</span>` : ''}
-            <span class="hg-song-name"><b>${esc(s.title.split('：')[1])}</b></span>
-            <em class="hg-song-btn">${ic('mic')}</em>
+            <span class="hg-song-name"><b>${esc(s.title.split('：')[1])}</b><span class="hg-song-stars" aria-label="節奏 ${rhythmStars(s.id)} 星">${[1, 2, 3].map((k) => `<i class="${rhythmStars(s.id) >= k ? 'on' : ''}">★</i>`).join('')}</span></span>
+            <em class="hg-song-btn hg-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></em>
           </a>`).join('')}
       </div>
     </section>
@@ -126,7 +128,7 @@ function renderStage(id) {
   $app.innerHTML = `
     <div class="backbar"><a href="#/hangul" class="backlink">‹</a><b>${esc(st.title)}</b></div>
     ${secretHTML(st)}
-    <p class="hg-tip">點卡片聽發音，卡片會翻面告訴你怎麼記！全部聽過就挑戰小測驗。</p>
+    <p class="hg-tip hg-tip-ic" aria-label="點卡片聽發音，卡片會翻面告訴你怎麼記，全部聽過就挑戰小測驗"><span>👆${ic('speaker')}</span><i>›</i><span>🔄💡</span><i>›</i><span>${ic('star')}</span></p>
     <div class="hg-grid">
       ${items.map((x) => `
         <button type="button" class="hg-card ${h.heard[x.ch] ? 'heard' : ''} ${VOWELS.has(x.ch) ? 'is-v' : 'is-c'}" data-ch="${esc(x.ch)}" aria-label="${esc(x.ch)}，點一下翻面">
@@ -147,7 +149,7 @@ function renderStage(id) {
     </div>
     <div class="hg-actions">
       <button type="button" class="btn primary big" id="hgGuide">${ic('speaker')} 全部念一遍</button>
-      <a class="btn big hg-sing-btn" href="#/hangul/sing-${st.id}">${ic('mic')} 上台唱這關</a>
+      <a class="btn big hg-sing-btn" href="#/hangul/sing-${st.id}">${ic('mic')} 上台打節奏</a>
       <button type="button" class="btn big" id="hgQuiz">${ic('star')} 小測驗（8 題，80 分過關）</button>
     </div>
     <div class="hg-guide" id="hgGuideBox" hidden><b id="hgNow"></b><p id="hgSaid">老師念的時候可以小聲跟著念</p><button type="button" class="pill-btn" id="hgStop">停止</button></div>`;

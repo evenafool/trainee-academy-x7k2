@@ -250,3 +250,388 @@
 .hs.with-song .hs-mean { height: 19px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hs.with-song .hs-who { display: none; } /* 原唱模式不需要「前奏／一起唱」小字 */
 .hs-speed.on { color: #fff; background: linear-gradient(180deg, #8fd3c4, #4fae9b); } /* 慢速開著：換成薄荷色，一眼看得出來 */
+
+/* ═════════ 40 音舞台・節奏遊戲版：演唱會舞台＋發光軌道＋漣漪特效 ═════════ */
+.hs.rg { --pk: #ff8fb8; --gd: #ffd36a; --lv: #b9a2ff; --mt: #7fe3c8; background: #160b24; }
+.hs.rg .hs-bg img { filter: saturate(1.15) brightness(.55); }
+.hs.rg .hs-bg::after { background: radial-gradient(ellipse at 50% 108%, rgba(255, 120, 190, .35), transparent 55%), linear-gradient(180deg, rgba(22, 11, 36, .5), rgba(22, 11, 36, .1) 35%, rgba(22, 11, 36, .85)); }
+.hs.rg .hs-spot { opacity: .5; }
+.hs.rg .hs-spot.l { background: radial-gradient(ellipse at 50% 0, rgba(255, 150, 210, .6), transparent 70%); }
+.hs.rg .hs-spot.r { background: radial-gradient(ellipse at 50% 0, rgba(170, 150, 255, .6), transparent 70%); }
+.hs.rg .hs-top, .hs.rg .hs-tabs { position: relative; z-index: 5; }
+.hs.rg .hs-help .ic { width: 22px; height: 22px; vertical-align: middle; }
+.hs.rg.playing .hs-tabs { opacity: .35; pointer-events: none; }
+
+/* LED 歌詞看板 */
+.rg-lyric.hs-lyric { position: relative; z-index: 4; width: min(calc(100% - 20px), 500px); box-sizing: border-box; height: 84px; min-height: 0; margin: 6px 0 2px; padding: 0 8px; border-radius: 18px; align-content: center; font-size: 24px; color: #fff; background: linear-gradient(180deg, rgba(40, 16, 60, .82), rgba(20, 8, 35, .88)); border: 2px solid rgba(255, 170, 215, .55); box-shadow: 0 0 0 1px rgba(255, 255, 255, .08) inset, 0 0 22px rgba(255, 120, 190, .35); }
+.rg-lyric.hs-lyric::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1.4px) 0 0 / 5px 5px; pointer-events: none; }
+.rg-lyric.hs-lyric span.hit { background: none; color: #fff; box-shadow: none; transform: none; font-size: .9em; padding: 12px 4px 0; }
+.rg-lyric .k { opacity: .38; }
+.rg-lyric .k.sung { opacity: 1; text-shadow: 0 0 8px rgba(255, 170, 215, .8); }
+.rg-lyric .k.j.sung { color: var(--gd); text-shadow: 0 0 10px rgba(255, 211, 106, .9); }
+.rg-lyric .hs-zh { color: #ffc9dc; font-size: 13px; }
+.rg-lyric.hs-lyric span.hit b.w small { font-size: 12px; }
+
+/* 遊戲區：透視軌道（遠的那頭窄、靠近手指的這頭寬） */
+.rg-field { position: relative; z-index: 2; flex: 1; width: min(100%, 520px); min-height: 0; perspective: 640px; perspective-origin: 50% 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; overflow: hidden; }
+.rg .hs-me { position: absolute; left: 50%; top: 0; height: 58%; max-height: none; translate: -50% 0; z-index: 0; opacity: .95; }
+.rg .hs-me .hs-dance { inset: 0; }
+.rg-plane { position: absolute; left: 0; right: 0; top: 2%; bottom: 19%; z-index: 1; transform-origin: 50% 100%; transform: rotateX(34deg); background: linear-gradient(180deg, rgba(30, 12, 50, 0), rgba(30, 12, 50, .55) 40%, rgba(30, 12, 50, .78)); border-left: 2px solid rgba(255, 170, 215, .5); border-right: 2px solid rgba(185, 162, 255, .5); }
+.rg-lane { position: absolute; top: 0; bottom: 0; left: calc(var(--l) * 33.333%); width: 33.333%; border-right: 1px solid rgba(255, 255, 255, .14); }
+.rg-lane:last-of-type { border-right: 0; }
+.rg-lane::after { content: ''; position: absolute; inset: 0; opacity: 0; background: linear-gradient(0deg, var(--lc, var(--pk)), transparent 70%); }
+.rg-lane[style*="--l:1"] { --lc: var(--gd); }
+.rg-lane[style*="--l:2"] { --lc: var(--lv); }
+.rg-lane.on::after { animation: rgLane .28s ease-out; }
+@keyframes rgLane { from { opacity: .55; } to { opacity: 0; } }
+.rg-notes { position: absolute; inset: 0; }
+.rg-line { position: absolute; left: -2px; right: -2px; bottom: 0; height: 6px; translate: 0 50%; border-radius: 6px; background: linear-gradient(90deg, var(--pk), var(--gd), var(--lv)); box-shadow: 0 0 12px #fff, 0 0 26px var(--pk); }
+.rg-line.pulse { animation: rgPulse calc(var(--beat) * .9) ease-out; }
+@keyframes rgPulse { from { box-shadow: 0 0 18px #fff, 0 0 46px var(--pk), 0 0 80px var(--gd); filter: brightness(1.5); } }
+
+/* 音符：字母大、念法小字；母音粉紅、子音藍 */
+.rg-note { position: absolute; top: 0; left: calc((var(--l) + .5) * 33.333%); width: 64px; height: 64px; display: grid; place-items: center; align-content: center; font-style: normal; color: #fff; will-change: transform; filter: drop-shadow(0 0 8px var(--nc)) drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); --nc: #ff8fb8; --n1: #ffd0e3; --n2: #f06595; }
+.rg-note.c { --nc: #7cc4ff; --n1: #d3ecff; --n2: #4a8fe0; }
+.rg-note::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fff 0 8%, var(--n1) 22%, var(--n2) 72%); border: 3px solid #fff; box-sizing: border-box; }
+.rg-note b { position: relative; font-size: 30px; line-height: 1; font-weight: 900; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.rg-note small { position: relative; font-size: 11px; font-weight: 900; line-height: 1; margin-top: 1px; opacity: .95; }
+.rg-note.hit { animation: rgNoteHit .26s ease-out forwards; }
+@keyframes rgNoteHit { to { scale: 1.7; opacity: 0; } }
+.rg-note.miss { filter: grayscale(1) brightness(.8); opacity: .45; }
+/* 音符造型（遊戲飾品） */
+.skin-gem .rg-note::before, .rg-note.sk-gem::before { border-radius: 0; border: 0; clip-path: polygon(50% 0, 100% 36%, 80% 100%, 20% 100%, 0 36%); background: linear-gradient(160deg, #fff 0 10%, var(--n1) 30%, var(--n2) 80%); }
+.skin-heart .rg-note::before, .rg-note.sk-heart::before { border-radius: 0; border: 0; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 60'%3E%3Cpath d='M32 60C10 44 0 32 0 19 0 8 8 0 18 0c7 0 12 4 14 9 2-5 7-9 14-9 10 0 18 8 18 19 0 13-10 25-32 41z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 60'%3E%3Cpath d='M32 60C10 44 0 32 0 19 0 8 8 0 18 0c7 0 12 4 14 9 2-5 7-9 14-9 10 0 18 8 18 19 0 13-10 25-32 41z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; background: radial-gradient(circle at 30% 25%, #fff 0 8%, var(--n1) 25%, var(--n2) 75%); }
+.skin-heart .rg-note b, .rg-note.sk-heart b { margin-top: -6px; }
+.skin-star .rg-note::before, .rg-note.sk-star::before { border-radius: 0; border: 0; inset: -6px; clip-path: polygon(50% 0, 62% 34%, 98% 36%, 70% 58%, 80% 94%, 50% 73%, 20% 94%, 30% 58%, 2% 36%, 38% 34%); background: radial-gradient(circle at 50% 45%, #fff 0 10%, var(--n1) 32%, var(--n2) 80%); }
+.skin-star .rg-note b, .rg-note.sk-star b { font-size: 24px; margin-top: 4px; }
+.skin-star .rg-note small, .rg-note.sk-star small { display: none; }
+.rg-note.sk-bubble::before { border-radius: 50%; }
+
+/* 判定線上的三個目標圈＋台下應援棒海 */
+.rg-pads { position: absolute; left: 0; right: 0; bottom: 0; height: 19%; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); }
+.rg-pad { position: relative; }
+.rg-pad::before { content: ''; position: absolute; left: 50%; top: 0; width: 66px; height: 66px; translate: -50% -50%; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .75); box-shadow: 0 0 14px var(--lc, var(--pk)), inset 0 0 14px var(--lc, var(--pk)); background: radial-gradient(circle, rgba(255, 255, 255, .12), transparent 70%); }
+.rg-pad::after { content: ''; position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at 50% 0, var(--lc, var(--pk)), transparent 70%); }
+.rg-pad[style*="--l:1"] { --lc: var(--gd); }
+.rg-pad[style*="--l:2"] { --lc: var(--lv); }
+.rg-pad.on::before { animation: rgPad .22s ease-out; }
+.rg-pad.on::after { animation: rgLane .3s ease-out; }
+@keyframes rgPad { from { scale: .82; background: radial-gradient(circle, #fff, var(--lc, var(--pk)) 70%); } }
+.rg-crowd { position: absolute; left: 0; right: 0; bottom: 0; height: 15%; z-index: 1; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 2px; pointer-events: none; }
+.rg-crowd i { width: 6px; height: 34px; border-radius: 4px 4px 2px 2px; transform-origin: 50% 100%; rotate: calc((var(--i) - 6) * 3deg); background: linear-gradient(180deg, #fff, hsl(calc(330 + var(--i) * 9) 90% 75%) 40%, rgba(255, 255, 255, .2)); box-shadow: 0 -6px 14px hsl(calc(330 + var(--i) * 9) 90% 70%); opacity: .7; }
+.rg-crowd i:nth-child(odd) { height: 26px; }
+.hs.rg.playing .rg-crowd i { animation: hsWave var(--beat) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.07s); }
+.hs.rg.fever .rg-crowd i { opacity: 1; }
+
+/* 特效層：漣漪、衝擊波、星屑、判定字 */
+.rg-fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.rg-fx > i { position: absolute; font-style: normal; pointer-events: none; }
+.rg-rip { width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; border: 3px solid var(--rc, var(--pk)); box-shadow: 0 0 10px var(--rc, var(--pk)); animation: rgRip .5s ease-out forwards; }
+.rg-rip.l1 { --rc: var(--gd); }
+.rg-rip.l2 { --rc: var(--lv); }
+.rg-rip.late { border-width: 1.5px; animation-delay: .09s; opacity: 0; animation-duration: .6s; }
+@keyframes rgRip { 0% { scale: .4; opacity: 1; } 100% { scale: 5; opacity: 0; } }
+.rg-shock { width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 0 18px var(--gd), inset 0 0 14px var(--gd); animation: rgShock .42s ease-out forwards; }
+.rg-shock.g { box-shadow: 0 0 16px var(--mt), inset 0 0 12px var(--mt); }
+@keyframes rgShock { from { scale: .5; opacity: 1; } to { scale: 2.3; opacity: 0; border-width: 1px; } }
+.rg-spark { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: rgSpark .55s ease-out forwards; }
+.rg-spark.v { background: #ffd0e3; filter: drop-shadow(0 0 4px var(--pk)); }
+.rg-spark.c { background: #d3ecff; filter: drop-shadow(0 0 4px #7cc4ff); }
+@keyframes rgSpark { from { transform: translate(0, 0) scale(1.4); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.3) rotate(120deg); opacity: 0; } }
+.rg-judge { translate: -50% -50%; white-space: nowrap; font-size: 22px; font-weight: 900; font-style: italic !important; letter-spacing: 1px; color: transparent; background: linear-gradient(180deg, #fff6c8, #ffc23d 55%, #ff7eb3); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 0 rgba(80, 20, 60, .6)) drop-shadow(0 0 6px rgba(255, 211, 106, .8)); animation: rgJudge .6s ease-out forwards; }
+.rg-judge.g { background-image: linear-gradient(180deg, #e8fff8, #7fe3c8 60%, #4fb6ff); filter: drop-shadow(0 2px 0 rgba(20, 60, 80, .6)); }
+.rg-judge.m { background-image: linear-gradient(180deg, #eee, #9b93a8); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .4)); font-size: 18px; }
+@keyframes rgJudge { 0% { transform: scale(.5); opacity: 0; } 20% { transform: scale(1.15); opacity: 1; } 35% { transform: scale(1); } 100% { transform: translateY(-26px); opacity: 0; } }
+.rg-cheer { translate: -50% -50%; white-space: nowrap; font-size: 34px; font-weight: 900; font-style: italic !important; color: #fff; text-shadow: 0 0 10px var(--pk), 0 0 24px var(--lv), 0 3px 0 #b5606d; animation: rgCheer 1.1s ease-out forwards; }
+@keyframes rgCheer { 0% { transform: scale(.3); opacity: 0; } 18% { transform: scale(1.2); opacity: 1; } 30% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: scale(1.1) translateY(-20px); opacity: 0; } }
+.hs.rg.fever .rg-plane { animation: rgFever 1.1s ease-out; }
+@keyframes rgFever { 0% { box-shadow: 0 0 60px var(--pk), 0 0 120px var(--lv); filter: brightness(1.5) hue-rotate(0deg); } 100% { filter: none; } }
+
+/* 上方 HUD：分數、進度條、連擊、唱到的字母看板 */
+.rg-hud { position: absolute; left: 10px; right: 10px; top: 6px; z-index: 3; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.rg-score { display: grid; line-height: 1; color: #fff; text-shadow: 0 0 8px var(--pk); }
+.rg-score small { font-size: 9px; font-weight: 900; letter-spacing: 2px; color: #ffc9dc; }
+.rg-score b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.rg-prog { flex: 1; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, .18); overflow: hidden; margin-right: 96px; }
+.rg-prog i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--pk), var(--gd)); box-shadow: 0 0 8px var(--pk); }
+.rg-combo { position: absolute; left: 50%; top: 44%; translate: -50% -50%; z-index: 3; display: grid; justify-items: center; line-height: 1; pointer-events: none; color: #fff; }
+.rg-combo b { font-size: 50px; font-weight: 900; font-style: italic; text-shadow: 0 0 10px var(--pk), 0 0 22px var(--lv), 0 3px 0 rgba(120, 40, 90, .7); }
+.rg-combo small { font-size: 12px; font-weight: 900; letter-spacing: 4px; color: var(--gd); text-shadow: 0 0 8px rgba(255, 211, 106, .9); }
+.rg-combo.bump b { animation: rgBump .2s ease-out; }
+@keyframes rgBump { from { scale: 1.35; } }
+.rg-flash { position: absolute; right: 8px; top: 4px; z-index: 3; width: 82px; height: 92px; box-sizing: border-box; border-radius: 16px; display: grid; place-items: center; align-content: center; gap: 2px; pointer-events: none; background: rgba(20, 8, 35, .72); border: 2px solid rgba(255, 255, 255, .25); box-shadow: 0 0 14px rgba(185, 162, 255, .35); color: #fff; }
+.rg-flash:empty::before { content: '♪'; font-size: 34px; color: rgba(255, 255, 255, .3); }
+.rg-flash b { font-size: 52px; line-height: 1; font-weight: 900; color: rgba(255, 255, 255, .55); }
+.rg-flash small { font-size: 15px; font-weight: 900; color: rgba(255, 255, 255, .6); }
+.rg-flash.hit.v { border-color: var(--pk); box-shadow: 0 0 22px var(--pk); }
+.rg-flash.hit.c { border-color: #7cc4ff; box-shadow: 0 0 22px #7cc4ff; }
+.rg-flash.hit.v b { color: #ffd0e3; text-shadow: 0 0 14px var(--pk); }
+.rg-flash.hit.c b { color: #d3ecff; text-shadow: 0 0 14px #7cc4ff; }
+.rg-flash.hit small { color: var(--gd); }
+.rg-flash.go b { animation: rgFlash .35s cubic-bezier(.3, 1.7, .5, 1); }
+@keyframes rgFlash { from { scale: .4; opacity: 0; } }
+
+/* 開始面板 */
+.rg-start { position: absolute; left: 50%; top: 52%; translate: -50% -50%; z-index: 6; display: grid; justify-items: center; gap: 8px; padding: 16px 22px 18px; border-radius: 28px; background: rgba(28, 12, 46, .78); border: 2px solid rgba(255, 170, 215, .55); box-shadow: 0 0 30px rgba(255, 120, 190, .4); backdrop-filter: blur(4px); }
+.rg-start[hidden] { display: none; }
+.rg-start-song { font-size: 26px; font-weight: 900; color: #fff; letter-spacing: 2px; white-space: nowrap; text-shadow: 0 0 10px var(--pk), 0 0 24px var(--lv); }
+.rg-best { display: flex; align-items: center; gap: 4px; color: #ffc9dc; font-weight: 900; min-height: 0; }
+.rg-best:empty { display: none; }
+.rg-best i, .rg-stars i, .rg-res-stars i { font-style: normal; color: rgba(255, 255, 255, .25); }
+.rg-best i.on, .rg-stars i.on { color: var(--gd); text-shadow: 0 0 8px rgba(255, 211, 106, .9); }
+.rg-best small { margin-left: 6px; font-size: 14px; }
+.rg-title-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 12px 2px 4px; border-radius: 999px; font-size: 13px; font-weight: 900; color: #6b4600; background: linear-gradient(180deg, #fff0a8, #f0b429); box-shadow: 0 0 12px rgba(255, 211, 106, .7); }
+.rg-title-tag:empty { display: none; }
+.rg-title-tag .ic { width: 20px; height: 20px; }
+.rg .hs-go { margin: 4px 0 0; background: linear-gradient(180deg, #ff9cc4, #e0608f); box-shadow: 0 5px 0 #a83f69, 0 0 26px rgba(255, 120, 190, .7); animation: rgGo 1.4s ease-in-out infinite; }
+@keyframes rgGo { 50% { box-shadow: 0 5px 0 #a83f69, 0 0 40px rgba(255, 160, 210, 1); } }
+.rg .hs-intro { z-index: 8; top: 70px; }
+.rg .hs-intro::after { display: none; }
+.rg-in-demo { position: relative; height: 92px; margin: 0 auto; width: 120px; }
+.rg-in-demo .rg-note { left: 50%; transform: translate(-50%, 0); animation: rgDemo 1.6s ease-in infinite; }
+.rg-in-line { position: absolute; left: 0; right: 0; bottom: 14px; height: 5px; border-radius: 5px; background: linear-gradient(90deg, var(--pk), var(--gd), var(--lv)); box-shadow: 0 0 10px var(--pk); }
+.rg-in-tap { position: absolute; left: 50%; bottom: 16px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; border: 3px solid var(--pk); translate: 0 50%; animation: rgDemoTap 1.6s ease-out infinite; }
+@keyframes rgDemo { 0% { transform: translate(-50%, -40px); opacity: 0; } 15% { opacity: 1; } 62% { transform: translate(-50%, 46px); opacity: 1; } 75%, 100% { transform: translate(-50%, 46px) scale(1.5); opacity: 0; } }
+@keyframes rgDemoTap { 0%, 58% { scale: .3; opacity: 0; } 64% { opacity: 1; } 100% { scale: 3; opacity: 0; } }
+
+/* 結算 */
+.rg-result { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; padding: 10px; background: rgba(16, 6, 28, .7); backdrop-filter: blur(3px); overflow-y: auto; animation: rgFade .3s ease-out; }
+@keyframes rgFade { from { opacity: 0; } }
+.rg-res-card { width: min(100%, 400px); box-sizing: border-box; display: grid; justify-items: center; gap: 8px; padding: 16px 14px; border-radius: 26px; background: linear-gradient(180deg, rgba(60, 24, 86, .95), rgba(30, 12, 50, .96)); border: 2px solid rgba(255, 170, 215, .6); box-shadow: 0 0 34px rgba(255, 120, 190, .45); color: #fff; }
+.rg-res-stars { display: flex; gap: 6px; font-size: 46px; line-height: 1; }
+.rg-res-stars i.on { color: var(--gd); text-shadow: 0 0 14px rgba(255, 211, 106, 1); animation: rgStar .5s cubic-bezier(.3, 1.8, .5, 1) backwards; animation-delay: calc(var(--k) * .22s); }
+@keyframes rgStar { from { scale: 0; rotate: -90deg; } }
+.rg-res-fc { font-size: 22px; font-style: italic; letter-spacing: 1px; color: transparent; background: linear-gradient(90deg, #ff9cc4, #ffd36a, #7fe3c8, #b9a2ff, #ff9cc4) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; animation: rgRainbow 2s linear infinite; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .6)); }
+@keyframes rgRainbow { to { background-position: 200% 0; } }
+.rg-res-score { font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px var(--pk); }
+.rg-res-new { font-size: 12px; font-weight: 900; letter-spacing: 2px; color: #6b4600; background: var(--gd); border-radius: 999px; padding: 2px 10px; box-shadow: 0 0 12px rgba(255, 211, 106, .8); }
+.rg-res-cnt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+.rg-res-cnt i { display: grid; justify-items: center; font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: .5px; padding: 5px 0; border-radius: 12px; background: rgba(255, 255, 255, .08); }
+.rg-res-cnt b { font-size: 20px; }
+.rg-res-cnt .p b { color: var(--gd); }
+.rg-res-cnt .g b { color: var(--mt); }
+.rg-res-cnt .m b { color: #b9b1c6; }
+.rg-res-cnt .c b { color: var(--pk); }
+.rg-res-lets { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.rg-let { display: grid; justify-items: center; width: 44px; padding: 3px 0; border-radius: 12px; border: 2px solid transparent; font: inherit; color: #fff; background: rgba(255, 255, 255, .1); cursor: pointer; }
+.rg-let b { font-size: 22px; line-height: 1.1; }
+.rg-let small { font-size: 10px; font-weight: 800; opacity: .8; }
+.rg-let.perf { border-color: var(--gd); box-shadow: 0 0 8px rgba(255, 211, 106, .6); }
+.rg-let.good { border-color: var(--mt); }
+.rg-let.miss { opacity: .55; border-style: dashed; border-color: #fff; }
+.rg-res-get { display: grid; justify-items: center; gap: 6px; width: 100%; padding: 8px; box-sizing: border-box; border-radius: 18px; background: rgba(255, 211, 106, .12); border: 2px dashed rgba(255, 211, 106, .6); }
+.rg-res-get > small { display: flex; align-items: center; gap: 4px; font-weight: 900; color: var(--gd); }
+.rg-res-get > small .ic { width: 22px; height: 22px; }
+.rg-get { display: flex; align-items: center; gap: 6px; font-weight: 900; animation: hsPop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.rg-get .ic { width: 26px; height: 26px; }
+.rg-get small { font-size: 11px; color: #ffc9dc; }
+.rg-get.card .rg-card { width: 120px; }
+.rg-get.skin .rg-note { position: relative; left: auto; width: 40px; height: 40px; }
+.rg-get.skin .rg-note b { font-size: 18px; }
+.rg-res-xp { display: flex; align-items: center; gap: 4px; font-weight: 900; color: #ffc9dc; font-size: 13px; }
+.rg-res-xp .ic { width: 20px; height: 20px; }
+.rg-res-acts { display: flex; gap: 10px; }
+.rg-btn { display: flex; align-items: center; gap: 6px; font: inherit; font-size: 16px; color: #fff; padding: 8px 18px 8px 10px; border-radius: 999px; border: 3px solid #fff; background: linear-gradient(180deg, #ff9cc4, #e0608f); box-shadow: 0 4px 0 #a83f69; cursor: pointer; }
+.rg-btn.bag { background: linear-gradient(180deg, #c7b6ff, #8b78d6); box-shadow: 0 4px 0 #5f4bb0; }
+.rg-btn .ic { width: 26px; height: 26px; }
+
+/* 舞台小卡：主角舞台裝＋這首歌的字母；全連擊是閃卡 */
+.rg-card { --t1: #ffd0e3; --t2: #c95f8c; position: relative; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; border: 3px solid #fff; background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, .7), transparent 55%), linear-gradient(160deg, var(--t1), var(--t2)); box-shadow: 0 4px 12px rgba(0, 0, 0, .35); color: #fff; }
+.rg-card.tone-c1 { --t1: #cfe3fb; --t2: #4f7fc8; }
+.rg-card.tone-c2 { --t1: #e5d8fb; --t2: #7c5cc4; }
+.rg-card.tone-v2 { --t1: #cdeedf; --t2: #3f9d7c; }
+.rg-card-glyph i { position: absolute; font-style: normal; font-weight: 900; color: rgba(255, 255, 255, .4); line-height: 1; }
+.rg-card-glyph .g0 { font-size: 46px; left: 6%; top: 6%; }
+.rg-card-glyph .g1 { font-size: 30px; right: 8%; top: 10%; }
+.rg-card-glyph .g2 { font-size: 24px; left: 10%; top: 44%; }
+.rg-card-glyph .g3 { font-size: 34px; right: 6%; top: 40%; }
+.rg-card-glyph .g4 { font-size: 22px; left: 40%; top: 4%; }
+.rg-card-glyph .g5 { font-size: 26px; right: 30%; top: 60%; }
+.rg-card-me { position: absolute; left: 50%; bottom: 18%; height: 80%; translate: -50% 0; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .3)); }
+.rg-card-me.live { width: auto; max-width: none; translate: 0 0; transform: translateX(-6.25%); clip-path: inset(0 87.5% 0 0); }
+.rg-card-name { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; padding: 3px 2px 4px; background: linear-gradient(0deg, rgba(30, 10, 40, .85), rgba(30, 10, 40, .4)); }
+.rg-card-name b { font-size: 12px; white-space: nowrap; }
+.rg-stars { font-size: 11px; line-height: 1; }
+.rg-card-holo { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, .55) 38%, rgba(255, 200, 240, .3) 45%, transparent 60%) 0 0 / 250% 100%; mix-blend-mode: screen; animation: rgHolo 3s ease-in-out infinite; }
+@keyframes rgHolo { 0%, 100% { background-position: 100% 0; } 50% { background-position: -50% 0; } }
+.rg-card-fc { position: absolute; top: 4px; left: 50%; translate: -50% 0; font-size: 9px; letter-spacing: 1px; padding: 1px 6px; border-radius: 999px; background: linear-gradient(90deg, #ff9cc4, #ffd36a, #7fe3c8); color: #5a2045; white-space: nowrap; }
+.rg-card.locked { filter: grayscale(.85) brightness(.6); }
+.rg-card-lock { position: absolute; left: 50%; top: 45%; translate: -50% -50%; display: grid; justify-items: center; font-weight: 900; }
+.rg-card-lock .ic { width: 40px; height: 40px; opacity: .8; }
+
+/* 我的舞台收藏 */
+.rg-modal { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 12px; background: rgba(10, 4, 20, .7); }
+.rg-modal[hidden] { display: none; }
+.rg-bag { position: relative; width: min(100%, 440px); max-height: 100%; box-sizing: border-box; overflow-y: auto; padding: 14px; border-radius: 24px; background: linear-gradient(180deg, #3a1a56, #1f0c33); border: 2px solid rgba(255, 170, 215, .6); box-shadow: 0 0 30px rgba(255, 120, 190, .4); color: #fff; animation: hsPop .35s cubic-bezier(.3, 1.6, .5, 1); }
+.rg-bag h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 18px; }
+.rg-bag h4 { display: flex; align-items: center; gap: 6px; margin: 12px 0 6px; font-size: 14px; color: #ffc9dc; }
+.rg-bag h4 small { margin-left: auto; color: #fff; }
+.rg-bag .ic { width: 24px; height: 24px; }
+.rg-bag .hs-in-x { background: rgba(255, 255, 255, .15); color: #fff; }
+.rg-bag-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.rg-bag-titles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.rg-tt, .rg-sk { display: grid; justify-items: center; align-content: start; gap: 1px; padding: 6px 2px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .08); font: inherit; color: #fff; cursor: pointer; }
+.rg-tt b { font-size: 12px; }
+.rg-tt small, .rg-sk small { font-size: 10px; color: #d9c8e6; font-weight: 700; }
+.rg-tt.locked, .rg-sk.locked { opacity: .5; cursor: default; border-style: dashed; }
+.rg-tt.on, .rg-sk.on { border-color: var(--gd); background: rgba(255, 211, 106, .18); box-shadow: 0 0 10px rgba(255, 211, 106, .6); }
+.rg-bag-skins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.rg-sk .rg-note { position: relative; left: auto; width: 46px; height: 46px; }
+.rg-sk .rg-note b { font-size: 20px; }
+.rg-sk > b { font-size: 12px; }
+
+@media (max-height: 700px) {
+  .rg-lyric.hs-lyric { height: 70px; font-size: 20px; }
+  .rg-note { width: 56px; height: 56px; }
+  .rg-note b { font-size: 26px; }
+  .rg-flash { width: 70px; height: 78px; }
+  .rg-flash b { font-size: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs.rg.playing .rg-crowd i, .rg .hs-go, .rg-card-holo, .rg-res-fc, .rg-in-demo .rg-note, .rg-in-tap { animation: none; }
+}
+
+/* 音符字母要清楚：底色改成較深的實色、反光只留左上角一小點，字加深色描邊 */
+.rg-note { --n1: #f77fae; --n2: #d9467f; }
+.rg-note.c { --n1: #5aa8f0; --n2: #2f6fc4; }
+.rg-note::before, .skin-gem .rg-note::before, .skin-heart .rg-note::before, .skin-star .rg-note::before { background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, .55) 0 7%, transparent 15%), linear-gradient(180deg, var(--n1), var(--n2)); }
+.rg-note b, .rg-note small { color: #fff; text-shadow: 0 0 2px rgba(60, 10, 40, .9), 0 1px 0 rgba(60, 10, 40, .9), 0 0 6px rgba(60, 10, 40, .5); }
+.rg-note.c b, .rg-note.c small { text-shadow: 0 0 2px rgba(10, 30, 70, .9), 0 1px 0 rgba(10, 30, 70, .9), 0 0 6px rgba(10, 30, 70, .5); }
+.rg-note { filter: drop-shadow(0 0 5px var(--nc)) drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); }
+
+/* 音符改成霧面實色：完全不反光，只留細白框＋淡淡外光；字母白色加深色描邊，每一關、每種造型都清楚 */
+.rg-note { --n1: #e8538c; --n2: #e8538c; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .3)); }
+.rg-note.c { --n1: #3b7fd9; --n2: #3b7fd9; }
+.rg-note::before, .skin-gem .rg-note::before, .skin-heart .rg-note::before, .skin-star .rg-note::before, .rg-note.sk-gem::before, .rg-note.sk-heart::before, .rg-note.sk-star::before, .rg-note.sk-bubble::before { background: var(--n1); box-shadow: none; }
+.rg-note::before { border: 3px solid rgba(255, 255, 255, .9); }
+.rg-note::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; box-shadow: 0 0 10px var(--n1); opacity: .55; pointer-events: none; }
+.skin-gem .rg-note::after, .skin-heart .rg-note::after, .skin-star .rg-note::after, .rg-note.sk-gem::after, .rg-note.sk-heart::after, .rg-note.sk-star::after { display: none; }
+.rg-note b { font-size: 32px; }
+.rg-note b, .rg-note small { -webkit-text-stroke: 0; text-shadow: 0 0 3px rgba(40, 10, 40, .95), 0 1px 1px rgba(40, 10, 40, .95); }
+/* 判定圈：不要白色內光，免得音符落到圈裡被洗白 */
+.rg-pad::before { background: none; box-shadow: 0 0 10px var(--lc, var(--pk)); border-color: rgba(255, 255, 255, .6); }
+
+/* 音符：拿掉白框，改成有厚度的立體按鍵（下面一層深色＝側面厚度），白字更跳 */
+.rg-note { --n1: #ec5b93; --n3: #a8295d; }
+.rg-note.c { --n1: #3f86e0; --n3: #1f4f9c; }
+.rg-note::before, .rg-note.sk-bubble::before { border: 0 !important; background: var(--n1) !important; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .28), inset 0 -4px 0 rgba(0, 0, 0, .14) !important; }
+.rg-note::after, .skin-gem .rg-note::after, .skin-heart .rg-note::after, .skin-star .rg-note::after, .rg-note.sk-gem::after, .rg-note.sk-heart::after, .rg-note.sk-star::after { display: block; content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 50%; opacity: 1; box-shadow: none; background: var(--n3); transform: translateY(6px); }
+.skin-gem .rg-note::after, .rg-note.sk-gem::after { border-radius: 0; clip-path: polygon(50% 0, 100% 36%, 80% 100%, 20% 100%, 0 36%); }
+.skin-star .rg-note::after, .rg-note.sk-star::after { border-radius: 0; inset: -6px; clip-path: polygon(50% 0, 62% 34%, 98% 36%, 70% 58%, 80% 94%, 50% 73%, 20% 94%, 30% 58%, 2% 36%, 38% 34%); }
+.skin-heart .rg-note::after, .rg-note.sk-heart::after { border-radius: 0; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 60'%3E%3Cpath d='M32 60C10 44 0 32 0 19 0 8 8 0 18 0c7 0 12 4 14 9 2-5 7-9 14-9 10 0 18 8 18 19 0 13-10 25-32 41z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 60'%3E%3Cpath d='M32 60C10 44 0 32 0 19 0 8 8 0 18 0c7 0 12 4 14 9 2-5 7-9 14-9 10 0 18 8 18 19 0 13-10 25-32 41z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.rg-note { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .35)); }
+.rg-note b, .rg-note small { margin-top: -3px; text-shadow: 0 2px 0 var(--n3), 0 0 2px rgba(0, 0, 0, .35); }
+.rg-note small { margin-top: 0; }
+
+/* 單字鍵（字母句裡有意思的單字，例：아이＝小孩）：金色膠囊立體鍵，上面韓文、下面中文 */
+.rg .rg-note.w { --n1: #f4a51c; --n3: #a8640a; --nc: #ffd36a; width: auto; min-width: 84px; height: 58px; padding: 0 14px; box-sizing: border-box; }
+.rg .rg-note.w::before, .rg .rg-note.w::after { border-radius: 999px !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important; inset: 0 !important; }
+.rg .rg-note.w::before { background: var(--n1) !important; }
+.rg .rg-note.w::after { background: var(--n3) !important; }
+.rg .rg-note.w b { font-size: 24px; letter-spacing: 1px; white-space: nowrap; }
+.rg .rg-note.w small { font-size: 12px; white-space: nowrap; }
+.rg .rg-note.w b, .rg .rg-note.w small { text-shadow: 0 2px 0 var(--n3), 0 0 3px rgba(80, 40, 0, .6); }
+/* 小星星角標：一眼看出是「可以背的單字」 */
+.rg-spark.w { background: #ffe39a; filter: drop-shadow(0 0 4px var(--gd)); }
+/* 單字跳出框：比較寬 */
+.rg-flash.w { width: auto; min-width: 82px; padding: 0 10px; }
+.rg-flash.w b { font-size: 34px; white-space: nowrap; }
+.rg-flash.hit.w { border-color: var(--gd); box-shadow: 0 0 22px var(--gd); }
+.rg-flash.hit.w b { color: #ffe39a; text-shadow: 0 0 14px var(--gd); }
+
+/* 舞台淨空（開場、收尾、結算）：軌道淡入淡出，主角清楚露出來（大小不變）；第一個圈圈要掉下來前軌道才淡入 */
+.rg .hs-me { transition: opacity .4s; }
+.rg-plane, .rg-pads, .rg-crowd { transition: opacity .9s ease-in-out; }
+.hs.rg.clear .hs-me { z-index: 2; opacity: 1; }
+.hs.rg.clear .rg-plane { opacity: 0; }
+.hs.rg.clear .rg-pads { opacity: .25; }
+/* 結算：不再整片蓋黑，上面留給主角謝幕，成績卡在下面 */
+.rg-result { align-items: end; background: linear-gradient(180deg, rgba(16, 6, 28, 0) 0, rgba(16, 6, 28, .35) 30%, rgba(16, 6, 28, .82) 62%); backdrop-filter: none; }
+.rg-res-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.rg-word { display: grid; justify-items: center; padding: 3px 9px; border-radius: 999px; border: 2px dashed rgba(255, 255, 255, .55); font: inherit; color: #fff; background: rgba(255, 255, 255, .08); cursor: pointer; opacity: .7; }
+.rg-word b { font-size: 17px; line-height: 1.15; }
+.rg-word small { font-size: 10px; font-weight: 800; opacity: .85; }
+.rg-word.ok { opacity: 1; border-style: solid; border-color: var(--gd); background: rgba(244, 165, 28, .22); box-shadow: 0 0 8px rgba(255, 211, 106, .45); }
+@media (prefers-reduced-motion: reduce) { .rg .hs-me { transition: none; } }
+/* 開始卡：移到最下面、改成橫的一條，主角整個人露出來 */
+.rg-start { top: auto; bottom: 10px; translate: -50% 0; width: min(calc(100% - 20px), 400px); box-sizing: border-box; grid-template-columns: 1fr auto; align-items: center; justify-items: start; gap: 2px 10px; padding: 10px 10px 10px 18px; border-radius: 24px; }
+.rg-start > :not(.hs-go) { grid-column: 1; }
+.rg-start .hs-go { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+.rg-start .rg-start-song { font-size: 22px; }
+.rg-start .rg-title-tag { font-size: 12px; }
+
+/* 舞步圖保持原圖比例：外框改成整個舞台寬，精靈圖用自己的長寬比算寬度（以前外框是 9:16，寬的舞步格會被擠扁、看起來拉長） */
+.rg .hs-me { width: 100%; aspect-ratio: auto; left: 0; translate: 0 0; }
+.rg .hs-me .hs-spr { max-width: 100%; flex: none; }
+
+/* 按鍵只留大字：字母放大、單字鍵字也放大 */
+#rgNotes .rg-note b { font-size: 36px; margin-top: -4px; }
+#rgNotes .rg-note.w b { font-size: 26px; margin-top: -3px; }
+
+/* 舞台小卡專屬插畫：整張卡面都是畫，鎖住時是模糊剪影（看得到下一張長什麼樣，想收集） */
+.rg-card-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rg-card.art .rg-card-glyph { display: none; }
+.rg-card.art.locked .rg-card-art { filter: blur(3px) brightness(.55); }
+/* 單字鍵：左邊一個簡單圖示＋韓文單字，看圖就懂意思 */
+#rgNotes .rg-note.w { grid-auto-flow: column; gap: 4px; padding: 0 14px 0 8px; }
+#rgNotes .rg-note.w .rg-wi { position: relative; font-style: normal; font-size: 26px; line-height: 1; margin-top: -4px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .25)); }
+.rg-word b i { font-style: normal; margin-right: 2px; }
+/* 按鍵字再放大：圓鍵 72px、字母 46px；單字鍵 64px 高、字 32px（小螢幕也一樣大） */
+#rgNotes .rg-note { width: 72px; height: 72px; }
+#rgNotes .rg-note b { font-size: 46px; margin-top: -6px; }
+#rgNotes .rg-note.w { width: auto; height: 64px; }
+#rgNotes .rg-note.w b { font-size: 32px; margin-top: -4px; }
+#rgNotes .rg-note.w .rg-wi { font-size: 30px; }
+
+/* 每首歌的舞台主題：跟主角的舞台裝同色系（燈光、地面光、應援棒、飄浮小圖案都換） */
+.hs.rg { --s1: rgba(255, 150, 210, .6); --s2: rgba(255, 230, 245, .55); --glow: rgba(255, 120, 190, .4); --hue: 330; --sym: '♥'; --symc: #ffb3d4; --bgf: saturate(1.15) brightness(.55); }
+.hs.rg.st-c1 { --s1: rgba(120, 190, 255, .6); --s2: rgba(230, 245, 255, .55); --glow: rgba(90, 170, 255, .4); --hue: 200; --sym: '♪'; --symc: #a9d6ff; --bgf: saturate(.9) hue-rotate(-95deg) brightness(.55); }
+.hs.rg.st-c2 { --s1: rgba(175, 110, 255, .7); --s2: rgba(120, 60, 220, .6); --glow: rgba(150, 80, 255, .45); --hue: 270; --sym: 'ϟ'; --symc: #c9a2ff; --bgf: saturate(1.1) hue-rotate(-40deg) brightness(.42); }
+.hs.rg.st-v2 { --s1: rgba(120, 235, 200, .55); --s2: rgba(255, 215, 120, .55); --glow: rgba(110, 220, 180, .4); --hue: 160; --sym: '✦'; --symc: #ffe39a; --bgf: saturate(.85) hue-rotate(150deg) brightness(.55); }
+.hs.rg .hs-bg img { filter: var(--bgf); }
+.hs.rg .hs-bg::after { background: radial-gradient(ellipse at 50% 108%, var(--glow), transparent 55%), linear-gradient(180deg, rgba(22, 11, 36, .5), rgba(22, 11, 36, .1) 35%, rgba(22, 11, 36, .85)); }
+.hs.rg .hs-spot.l { background: radial-gradient(ellipse at 50% 0, var(--s1), transparent 70%); }
+.hs.rg .hs-spot.r { background: radial-gradient(ellipse at 50% 0, var(--s2), transparent 70%); }
+.hs.rg .rg-crowd i { background: linear-gradient(180deg, #fff, hsl(calc(var(--hue) + var(--i) * 6) 90% 75%) 40%, rgba(255, 255, 255, .2)); box-shadow: 0 -6px 14px hsl(calc(var(--hue) + var(--i) * 6) 90% 70%); }
+/* 背景慢慢往上飄的主題小圖案（愛心／音符／閃電／星星），很淡，不搶按鍵 */
+.rg-deco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.rg-deco i { position: absolute; left: calc(4% + var(--i) * 11%); bottom: -40px; font-style: normal; font-weight: 900; font-size: calc(16px + (var(--i) * 7 % 4) * 6px); color: var(--symc); opacity: 0; text-shadow: 0 0 10px var(--symc); animation: rgDeco calc(7s + (var(--i) * 3 % 5) * 1.3s) linear infinite; animation-delay: calc(var(--i) * -1.7s); }
+.rg-deco i::before { content: var(--sym); }
+@keyframes rgDeco { 0% { transform: translateY(0) rotate(-10deg); opacity: 0; } 15% { opacity: .45; } 80% { opacity: .3; } 100% { transform: translateY(-105vh) rotate(14deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rg-deco { display: none; } }
+/* 單字鍵改深翡翠綠：白字對比清楚（黃底看不清） */
+.rg .rg-note.w { --n1: #0e9670; --n3: #075c45; --nc: #5fe0b8; }
+.rg-spark.w { background: #c9f7e7; filter: drop-shadow(0 0 4px #5fe0b8); }
+.rg-flash.hit.w { border-color: #5fe0b8; box-shadow: 0 0 22px #5fe0b8; }
+.rg-flash.hit.w b { color: #d4fbef; text-shadow: 0 0 14px #5fe0b8; }
+.rg-word.ok { border-color: #5fe0b8; background: rgba(14, 150, 112, .3); box-shadow: 0 0 8px rgba(95, 224, 184, .45); }
+/* 主角清楚露臉的時候（開場、收尾）背景亮一點，角色邊緣的淡白邊比較不明顯 */
+.hs.rg .hs-bg img { transition: filter .9s ease-in-out; }
+.hs.rg.clear .hs-bg img { filter: var(--bgf) brightness(1.55); }
+/* 單字圖示改放在字的正上方（像小徽章冒出按鍵頂端），按鍵不會被拉長 */
+#rgNotes .rg-note.w { grid-auto-flow: row; padding: 0 14px; }
+#rgNotes .rg-note.w .rg-wi { position: absolute; left: 50%; top: -24px; translate: -50% 0; z-index: 1; font-size: 28px; margin: 0; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
+/* 開始卡上的「節奏遊戲」標籤：一眼知道這是要跟著歌點的遊戲 */
+.rg-mode { display: inline-flex; align-items: center; gap: 3px; padding: 1px 9px 1px 4px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #fff; background: linear-gradient(90deg, var(--pk), var(--lv)); box-shadow: 0 0 10px rgba(255, 120, 190, .5); }
+.rg-mode .ic { width: 16px; height: 16px; }
+
+/* 40 音首頁的關卡入口（節奏遊戲版）：封面是這首歌的舞台小卡、左下一顆立體字母鍵、底部三條發光軌道，右下播放鍵 */
+.hg-song-pic.rg-entry { height: 150px; background: #2a1840; }
+.hg-song-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.rg-entry::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 8, 35, 0) 45%, rgba(20, 8, 35, .55)); pointer-events: none; }
+.hg-song-key { position: absolute; left: 8px; bottom: 10px; z-index: 2; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 28px; font-weight: 900; line-height: 1; color: #fff; background: #ec5b93; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .28), 0 5px 0 #a8295d, 0 7px 8px rgba(0, 0, 0, .3); text-shadow: 0 2px 0 #a8295d; }
+.hg-song-key.c { background: #3f86e0; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .28), 0 5px 0 #1f4f9c, 0 7px 8px rgba(0, 0, 0, .3); text-shadow: 0 2px 0 #1f4f9c; }
+.hg-song-lanes { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; z-index: 1; display: flex; }
+.hg-song-lanes i { flex: 1; background: linear-gradient(90deg, #ff8fb8, #ffd36a); box-shadow: 0 0 8px #ff8fb8; }
+.hg-song-lanes i:nth-child(2) { background: #ffd36a; box-shadow: 0 0 8px #ffd36a; }
+.hg-song-lanes i:nth-child(3) { background: linear-gradient(90deg, #ffd36a, #b9a2ff); box-shadow: 0 0 8px #b9a2ff; }
+.hg-song-no { z-index: 2; }
+.hg-song-name { gap: 1px; }
+.hg-song-stars { display: flex; gap: 1px; font-size: 14px; line-height: 1; }
+.hg-song-stars i { font-style: normal; color: #e3d6cc; }
+.hg-song-stars i.on { color: #f0b429; text-shadow: 0 0 6px rgba(255, 211, 106, .8); }
+.hg-play svg { width: 22px; height: 22px; margin-left: 3px; fill: var(--deep); }
+.hg-song.next .hg-play svg { fill: #fff; }
+.hg-song.next .hg-song-key { animation: hgKey 1.1s ease-in-out infinite; }
+@keyframes hgKey { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@media (prefers-reduced-motion: reduce) { .hg-song.next .hg-song-key { animation: none; } }

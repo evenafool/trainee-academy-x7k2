@@ -227,3 +227,36 @@ body.is-lobby:has(.gl) #app { padding: 0; max-width: none; }
 @keyframes glSpin { to { transform: rotate(360deg); } }
 @keyframes glNote { 0%, 100% { transform: translateY(0) rotate(-8deg); opacity: 1; } 50% { transform: translateY(-5px) rotate(8deg); opacity: .75; } }
 @media (prefers-reduced-motion: reduce) { .gl-disc, .gl-note { animation: none; } }
+
+/* 文字少一點、圖像多一點：首頁只留名稱，說明小字收起來 */
+.gl-ep-kind { display: none; }
+.gl-st-t small { display: none; }
+@media (min-width: 0) { .gl-bn-t small { display: none; } }
+
+/* 領獎勵彈窗：回到首頁有沒領的獎勵就直接跳出來 */
+dialog.claim-pop { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: 16px; z-index: 90; background: rgba(60, 38, 48, .55); backdrop-filter: blur(6px); color: inherit; }
+dialog.claim-pop[open] { display: grid; place-items: center; animation: viewFade .3s ease-out; }
+dialog.claim-pop::backdrop { background: transparent; }
+.cp-card { position: relative; width: min(100%, 320px); padding: 54px 18px 20px; border-radius: 28px; background: linear-gradient(180deg, #fff8fb, #fff); border: 3px solid #fff; box-shadow: 0 10px 0 #f3cddb, 0 18px 40px rgba(120, 50, 80, .35); text-align: center; animation: cpIn .55s cubic-bezier(.3, 1.6, .5, 1); }
+.cp-x { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f6e8ee; color: #a06a80; font-size: 16px; font-weight: 900; cursor: pointer; }
+.cp-gift { position: absolute; left: 50%; top: -46px; translate: -50% 0; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #fff, #ffd9e8 60%, #ffb3cf); border: 4px solid #fff; box-shadow: 0 6px 18px rgba(236, 72, 153, .35); animation: cpWiggle 1.4s ease-in-out infinite; }
+.cp-gift .ic { width: 58px; height: 58px; }
+.cp-items { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.cp-items li { display: grid; justify-items: center; gap: 2px; width: 64px; padding: 8px 4px; border-radius: 18px; background: #fbf1f5; animation: cpPop .4s backwards; }
+.cp-items li:nth-child(2) { animation-delay: .08s; } .cp-items li:nth-child(3) { animation-delay: .16s; } .cp-items li:nth-child(4) { animation-delay: .24s; } .cp-items li:nth-child(5) { animation-delay: .32s; }
+.cp-items li .ic { width: 34px; height: 34px; }
+.cp-items li b { font-size: 15px; color: #e0457b; }
+.cp-items li.chest { background: linear-gradient(180deg, #fff6d6, #ffe7a3); }
+.cp-items li.chest b { color: #b7791f; }
+.cp-go { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; border: 0; border-radius: 99px; cursor: pointer; font: inherit; color: #fff; background: linear-gradient(180deg, #ff7fae, #ec4f8a); box-shadow: 0 5px 0 #c23a6f; animation: cpBeat 1.6s ease-in-out infinite; }
+.cp-go b { font-size: 19px; font-weight: 900; }
+.cp-go .ic { width: 26px; height: 26px; }
+.cp-go:active { translate: 0 4px; box-shadow: 0 1px 0 #c23a6f; }
+.cp-card.got .cp-items li { animation: cpFly .7s ease-in forwards; }
+.cp-card.got .cp-go { animation: none; filter: saturate(.6) brightness(1.1); pointer-events: none; }
+@keyframes cpIn { from { scale: .6; opacity: 0; } }
+@keyframes cpPop { from { scale: 0; } }
+@keyframes cpWiggle { 0%, 100% { rotate: 0deg; } 20% { rotate: -9deg; } 40% { rotate: 8deg; } 60% { rotate: -4deg; } }
+@keyframes cpBeat { 0%, 100% { scale: 1; } 50% { scale: 1.04; } }
+@keyframes cpFly { to { translate: 0 -60px; scale: .4; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cp-card, .cp-gift, .cp-items li, .cp-go { animation: none !important; } }

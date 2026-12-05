@@ -84,7 +84,7 @@ export function renderMatch($app, lang = 'all') {
     end.hidden = false;
     end.innerHTML = `<div class="result"><div class="end-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
       <h2>全部配對成功！</h2><p class="muted">${secs} 秒・翻了 ${moves} 次・應援值 +${xp}${r.goalJustMet ? '・★ 今日目標達成！' : ''}</p>
-      <div class="actions"><a class="btn primary big" href="#/game/match-${lang}" id="mAgain">再玩一次</a><a class="btn big" href="#/practice">回自由練習</a></div></div>`;
+      <div class="actions"><a class="btn primary big" href="#/game/match-${lang}" id="mAgain">再玩一次</a><a class="btn big" href="#/practice">回練習區</a></div></div>`;
     end.querySelector('#mAgain').onclick = (e) => { e.preventDefault(); renderMatch($app, lang); };
     if (ttsOK) speakAsync(stars === 3 ? '太厲害了！全部配對成功！' : '全部配對成功！', 'zh-TW');
   }
