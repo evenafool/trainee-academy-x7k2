@@ -13,10 +13,18 @@ export const IDOLS = [
 // SSR 特別版（有自己的插畫）
 const SSR = ['luna', 'hana', 'riri', 'sena', 'yuri', 'hero'];
 
+// 主題系列（普通卡）：同一個角色換造型
+export const SERIES = [
+  { id: 'base', name: '出道系列' },
+  { id: 'school', name: '校服系列', who: ['luna', 'hana', 'riri', 'sena', 'yuri', 'hero', 'mina', 'seoyun', 'leo'] },
+  { id: 'practice', name: '練習室系列', who: ['luna', 'hana', 'riri', 'sena', 'yuri', 'hero', 'mina', 'seoyun', 'leo'] },
+];
+const byId = (id) => IDOLS.find((x) => x.id === id);
 export const IDOL_CARDS = [
-  ...IDOLS.map((m) => ({ id: m.id, m, img: m.id, rarity: 'R' })),
-  ...IDOLS.map((m) => ({ id: `${m.id}-sr`, m, img: m.id, rarity: 'SR' })),
-  ...SSR.map((id) => { const m = IDOLS.find((x) => x.id === id); return { id: `${id}-ssr`, m, img: `${id}-ssr`, rarity: 'SSR' }; }),
+  ...IDOLS.map((m) => ({ id: m.id, m, img: m.id, rarity: 'R', series: 'base' })),
+  ...SERIES.filter((x) => x.who).flatMap((se) => se.who.map((w) => ({ id: `${w}-${se.id}`, m: byId(w), img: `${w}-${se.id}`, rarity: 'R', series: se.id }))),
+  ...IDOLS.map((m) => ({ id: `${m.id}-sr`, m, img: m.id, rarity: 'SR', series: 'base' })),
+  ...SSR.map((id) => { const m = IDOLS.find((x) => x.id === id); return { id: `${id}-ssr`, m, img: `${id}-ssr`, rarity: 'SSR', series: 'ssr' }; }),
 ];
 export const idolCard = (id) => IDOL_CARDS.find((c) => c.id === id);
 
@@ -28,8 +36,11 @@ function owned() {
 export const ownedIdols = () => owned();
 
 // 抽一張：rarity 決定卡池；沒拿過的優先
-export function drawIdol(rarity) {
-  const pool = IDOL_CARDS.filter((c) => c.rarity === rarity);
+// 本週主打系列：每週輪一個，R 卡有六成機會從主打系列出
+export function featuredSeries(weekNo) { return SERIES[weekNo % SERIES.length]; }
+export function drawIdol(rarity, featured) {
+  let pool = IDOL_CARDS.filter((c) => c.rarity === rarity);
+  if (rarity === 'R' && featured && Math.random() < 0.6) pool = pool.filter((c) => c.series === featured);
   const have = owned();
   const fresh = pool.filter((c) => !have[c.id]);
   const c = pick(fresh.length ? fresh : pool);
@@ -45,6 +56,6 @@ export function idolCardHTML(c, { locked = false, big = false } = {}) {
     <img src="assets/art/card/pc-${c.img}.webp" alt="${esc(c.m.name)}" loading="lazy" onerror="this.onerror=null;this.src='assets/art/card/pc-${c.m.id}.webp'">
     ${c.rarity !== 'R' ? '<i class="ipc-holo" aria-hidden="true"></i>' : ''}
     <span class="ipc-rar">${c.rarity}</span>
-    <span class="ipc-name"><b>${esc(c.m.name)}</b><small>${esc(c.m.group)}</small></span>
+    <span class="ipc-name"><b>${esc(c.m.name)}</b><small>${esc(c.series && c.series !== 'base' && c.series !== 'ssr' ? SERIES.find((x) => x.id === c.series).name : c.m.group)}</small></span>
   </div>`;
 }

@@ -5,7 +5,7 @@ import { dayStr, ic, esc, pick, confetti, sparkleAt, flyText, listenOnce, speech
 import { sfx } from './sound.js';
 import { avatarState, PIECES, isUnlocked, myLookSVG, avatarHTML, CARD_BOX } from './avatar.js';
 import * as store from './store.js';
-import { drawIdol, idolCardHTML, idolCard } from './idolcards.js';
+import { drawIdol, idolCardHTML, idolCard, featuredSeries } from './idolcards.js';
 
 const today = () => store.today();
 // 用日期算出固定的亂數：同一天每個人看到一樣的題目／幸運色
@@ -104,7 +104,7 @@ function drawGacha() {
   const s = store.get();
   const prize = rollGacha();
   e.gacha = today();
-  if (prize.kind === 'card') { const c = drawIdol(prize.rarity); prize.idol = c.id; prize.isNew = c.isNew; }
+  if (prize.kind === 'card') { const c = drawIdol(prize.rarity, featuredSeries(weekIdx()).id); prize.idol = c.id; prize.isNew = c.isNew; }
   if (prize.kind === 'ticket') e.tickets++;
   e.lastPrize = prize;
   store.addProgress(prize.kind === 'xp' ? prize.xp : 10, null, { title: '今日扭蛋' });
@@ -316,7 +316,7 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast }) {
     ${backBar('#/home', '活動', ic('medal'))}
 
     <article class="ev-card ev-gacha ${gotPrize ? 'done' : ''}">
-      <h2>${ic('gift')} 今日扭蛋 <small>${streak >= 2 ? `連續 ${streak} 天・好運 UP` : '每天抽 1 次'}</small></h2>
+      <h2>${ic('gift')} 今日扭蛋 <small>本週主打：${featuredSeries(weekIdx()).name}${streak >= 2 ? `・連續 ${streak} 天好運 UP` : ''}</small></h2>
       <div class="ev-machine" aria-hidden="true">
         <img class="ev-mc-img" src="assets/art/icons/gacha-machine.webp" alt="" onerror="this.remove()">
         <div class="ev-mc-css"><div class="ev-globe">${['#ff8fc8', '#b48cff', '#7ac8ff', '#ffd25e', '#9fd77a', '#ff9f7a'].map((c, i) => `<i style="--c:${c};--i:${i}"></i>`).join('')}</div>
