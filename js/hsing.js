@@ -172,6 +172,7 @@ export function renderSing($app, stageId) {
   const $ = (q) => $app.querySelector(q);
   const root = $('.hs');
   const field = $('#rgField'); const plane = $('#rgPlane'); const fx = $('#rgFx');
+  const notesEl = $('#rgNotes'); const lineEl = $('#rgLine'); const progEl = $('#rgProg'); const scoreEl = $('#rgScore');
   // 舞步精靈圖：每套裝扮×每關一張橫向 8 格 Q 版連續動作，有圖才切成跳舞模式
   const SPR_N = 8;
   const spr = new Image();
@@ -243,8 +244,19 @@ export function renderSing($app, stageId) {
   };
 
   // ── 特效 ──
-  const laneX = (l) => (field.clientWidth * (l + 0.5)) / LANES;
-  const lineY = () => plane.offsetTop + plane.offsetHeight;
+  // 版面尺寸只在大小改變時量一次（每次點擊、每一格畫面都去量，手機上會一直重排而卡頓）
+  const geo = { w: 1, top: 0, h: 1 };
+  const measure = () => { const fr = field.getBoundingClientRect(); geo.x = fr.left; geo.y = fr.top; geo.w = fr.width || 1; geo.top = plane.offsetTop; geo.h = plane.offsetHeight || 1; };
+  measure();
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(field);
+  window.addEventListener('resize', measure); window.addEventListener('scroll', measure, { passive: true });
+  const laneX = (l) => (geo.w * (l + 0.5)) / LANES;
+  const lineY = () => geo.top + geo.h;
+  // 手機（觸控）：特效粒子少一點，點下去才不會 lag
+  const lite = matchMedia('(pointer: coarse)').matches;
+  // 重播動畫：拿掉 class，下一格畫面再加回去（不用 offsetWidth 強迫重排）
+  const kickQ = new Set();
+  const kick = (el, cls) => { if (!el) return; el.classList.remove(cls); kickQ.add([el, cls]); if (kickQ.size === 1) requestAnimationFrame(() => { for (const [e, c] of kickQ) e.classList.add(c); kickQ.clear(); }); };
   const calm = reducedMotion();
   const fxAdd = (cls, x, y, html = '', style = '') => {
     const el = document.createElement('i');
@@ -255,17 +267,17 @@ export function renderSing($app, stageId) {
     return el;
   };
   // 點下去的漣漪：每一下都有（就算沒點到音符），兩圈往外擴散
-  const ripple = (x, y, l) => { fxAdd(`rg-rip l${l}`, x, y); if (!calm) fxAdd(`rg-rip l${l} late`, x, y); };
+  const ripple = (x, y, l) => { fxAdd(`rg-rip l${l}`, x, y); if (!calm && !lite) fxAdd(`rg-rip l${l} late`, x, y); };
   const pads = [...$app.querySelectorAll('.rg-pad')]; const lanesEl = [...$app.querySelectorAll('.rg-lane')];
   const flashLane = (l) => {
-    for (const el of [pads[l], lanesEl[l]]) { el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
+    kick(pads[l], 'on'); kick(lanesEl[l], 'on');
   };
   // 點到：衝擊波＋星屑往外噴＋判定字
   const burst = (n, kind) => {
     const x = laneX(n.lane); const y = lineY();
     fxAdd(`rg-shock ${kind}`, x, y);
     if (!calm) {
-      const parts = kind === 'p' ? 10 : 6;
+      const parts = lite ? (kind === 'p' ? 5 : 3) : kind === 'p' ? 10 : 6;
       for (let i = 0; i < parts; i++) {
         const a = (i / parts) * Math.PI * 2 + Math.random() * 0.5; const d = 46 + Math.random() * 40;
         fxAdd(`rg-spark ${noteCls(n)}`, x, y, '', `--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 20}px`);
@@ -279,16 +291,16 @@ export function renderSing($app, stageId) {
     const f = $('#rgFlash');
     f.className = `rg-flash ${noteCls(n)} ${n.done && n.done !== 'm' ? 'hit' : ''}`;
     f.innerHTML = n.word ? `<b>${esc(n.word)}</b><small>${WORD_ICON[n.word] || ''} ${esc(n.mean)}</small>` : `<b>${esc(n.ch)}</b><small>${esc(n.syl)}</small>`;
-    void f.offsetWidth; f.classList.add('go');
+    kick(f, 'go');
   };
   const comboHTML = () => (stat.combo >= 3 ? `<b>${stat.combo}</b><small>COMBO</small>` : '');
   const bumpCombo = () => {
     const c = $('#rgCombo'); c.innerHTML = comboHTML();
-    c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+    kick(c, 'bump');
     if (stat.combo && stat.combo % 10 === 0) {
       // 每 10 連擊：應援大字＋燈光大閃
       fxAdd('rg-cheer', field.clientWidth / 2, field.clientHeight * 0.3, `${stat.combo} COMBO!`);
-      root.classList.remove('fever'); void root.offsetWidth; root.classList.add('fever');
+      kick(root, 'fever');
       sfx('ding');
     }
   };
@@ -308,17 +320,17 @@ export function renderSing($app, stageId) {
     } else {
       stat.combo++; stat.max = Math.max(stat.max, stat.combo);
       n.el?.classList.add('hit');
-      burst(n, kind); flashLane(n.lane); hitSound(kind);
-      bumpCombo();
+      hitSound(kind);
+      requestAnimationFrame(() => { burst(n, kind); flashLane(n.lane); bumpCombo(); });
       if (navigator.vibrate && kind === 'p') navigator.vibrate(8);
     }
     stat.score = Math.round((1e6 * (stat.p + 0.6 * stat.g)) / N());
-    $('#rgScore').textContent = stat.score.toLocaleString();
+    scoreEl.textContent = stat.score.toLocaleString();
   }
   function press(l, x, y) {
     if (!(l >= 0 && l < LANES)) return;
-    ripple(x ?? laneX(l), y ?? lineY(), l);
-    flashLane(l);
+    const rx = x ?? laneX(l); const ry = y ?? lineY();
+    requestAnimationFrame(() => { ripple(rx, ry, l); flashLane(l); });
     if (!run) return;
     const T = now(); let best = null; let bd = 9;
     for (let i = next; i < notes.length; i++) {
@@ -334,8 +346,8 @@ export function renderSing($app, stageId) {
   field.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button,.hs-intro,.rg-start,.rg-result')) return;
     e.preventDefault();
-    const r = field.getBoundingClientRect();
-    press(Math.min(LANES - 1, Math.floor(((e.clientX - r.left) / r.width) * LANES)), e.clientX - r.left, e.clientY - r.top);
+    const fx0 = e.clientX - geo.x; const fy0 = e.clientY - geo.y;
+    press(Math.min(LANES - 1, Math.max(0, Math.floor((fx0 / geo.w) * LANES))), fx0, fy0);
   });
   const KEYS = { a: 0, s: 1, d: 2, j: 0, k: 1, l: 2, 1: 0, 2: 1, 3: 2, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 1, ArrowRight: 2 };
   const onKey = (e) => {
@@ -349,7 +361,7 @@ export function renderSing($app, stageId) {
   function frame() {
     if (!document.body.contains(root)) { songStop(); return; }
     const T = now();
-    const H = plane.offsetHeight; const r = rate();
+    const H = geo.h; const r = rate();
     // 新音符：提早 LEAD 秒出現在軌道最上面
     while (shown < notes.length && notes[shown].t - T <= LEAD) {
       const n = notes[shown++];
@@ -359,7 +371,7 @@ export function renderSing($app, stageId) {
       // 按鍵上只放一個大字（小字在手機上看不清楚）；讀音、中文意思在唱到那一刻跳到右上的大字框
       el.innerHTML = n.word ? `${WORD_ICON[n.word] ? `<i class="rg-wi" aria-hidden="true">${WORD_ICON[n.word]}</i>` : ''}<b lang="ko">${esc(n.word)}</b>` : `<b>${esc(n.ch)}</b>`;
       // 新的按鍵放在後面一層：快唱的兩顆靠很近時，先落下的那顆在最上面、字看得清楚
-      $('#rgNotes').prepend(el); n.el = el;
+      notesEl.prepend(el); n.el = el;
     }
     for (let i = next; i < shown; i++) {
       const n = notes[i];
@@ -375,8 +387,9 @@ export function renderSing($app, stageId) {
     // 拍子：判定線和燈光跟著閃
     const [B, ph] = BEAT[st.id] || BEAT.v1;
     const b = Math.floor((T - ph) / B);
-    if (b !== beatN && T > ph - 0.05) { beatN = b; const ln = $('#rgLine'); ln.classList.remove('pulse'); void ln.offsetWidth; ln.classList.add('pulse'); }
-    $('#rgProg').style.width = `${Math.min(100, (T / (song.duration || 60)) * 100)}%`;
+    if (b !== beatN && T > ph - 0.05) { beatN = b; kick(lineEl, 'pulse'); }
+    const pg = Math.min(100, Math.round((T / (song.duration || 60)) * 200) / 2);
+    if (pg !== frame.pg) { frame.pg = pg; progEl.style.width = `${pg}%`; }
     showLine(T); karaoke(T);
     // 舞台淨空：只有開頭（第一個圈圈出現前）和收尾（最後一個圈圈點完以後）讓主角清楚站出來；中間不切換，免得忽隱忽現
     const last = notes[notes.length - 1];
