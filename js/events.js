@@ -332,7 +332,10 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
   const flames = Array.from({ length: 7 }, (_, i) => {
     const off = i - 6;
     const day = dayStr(off);
-    const on = (s.history || []).some((h) => h.day === day && h.t === 'session') || (off === 0 && s.lastDay === d);
+    // 連續打卡範圍內的每一天都亮（含補簽卡救回的那天）
+    const last = s.lastDay === d ? 0 : s.lastDay === dayStr(-1) ? -1 : null;
+    const inStreak = last !== null && off <= last && off > last - streak;
+    const on = inStreak || (s.history || []).some((h) => h.day === day && h.t === 'session');
     return `<i class="ev-fl ${on ? 'on' : ''} ${off === 0 ? 'today' : ''}">${ic('fire')}<small>${['日', '一', '二', '三', '四', '五', '六'][new Date(day + 'T00:00:00').getDay()]}</small></i>`;
   }).join('');
 
