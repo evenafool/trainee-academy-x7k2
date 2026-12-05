@@ -220,3 +220,29 @@ dialog.ev-gc::backdrop { background: radial-gradient(circle at 50% 45%, rgba(120
 .ev-new { font-style: normal; margin-right: 4px; padding: 0 6px; border-radius: 6px; background: #ff5fa2; color: #fff; font-size: 12px; }
 .gc-prize .ipc { width: 150px; }
 .bk-sl .ipc-name { padding: 10px 5px 4px; } .bk-sl .ipc-name b { font-size: 11px; white-space: nowrap; } .bk-sl .ipc-name small { display: none; } .bk-sl .ipc-rar { font-size: 9px; line-height: 14px; padding: 0 5px; top: 4px; left: 4px; }
+
+/* 扭蛋鑰匙小考 */
+.ev-keys { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ev-keys i { font-style: normal; font-size: 26px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: #efe7f8; filter: grayscale(1); opacity: .45; transition: .3s; }
+.ev-keys i.on { filter: none; opacity: 1; background: #fff3c4; box-shadow: 0 0 0 3px #ffd25e; }
+.ev-keys i.pop { animation: evPop .6s cubic-bezier(.3, 1.6, .5, 1); }
+.ev-keys small { flex-basis: 100%; text-align: center; color: #8a6aa8; font-weight: 700; }
+.ev-quiz { margin-top: 10px; padding: 12px; border-radius: 18px; background: #fff; border: 2px solid #ecdcff; display: grid; gap: 8px; justify-items: center; }
+.ev-q-wb { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; background: #ffe6ea; color: #d6336c; font-size: 12px; font-weight: 800; }
+.ev-q-wb .ic { width: 16px; height: 16px; }
+.ev-q-ko { display: grid; justify-items: center; border: 0; background: none; font: inherit; color: #4a2f6a; cursor: pointer; }
+.ev-q-ko .ic { width: 26px; height: 26px; }
+.ev-q-ko b { font-size: 30px; line-height: 1.2; white-space: pre-line; }
+.ev-q-ko small { color: #9a83b0; }
+.ev-q-t { margin: 0; font-weight: 700; color: #7a5a98; font-size: 13px; }
+.ev-q-opts { display: grid; grid-template-columns: 1fr; gap: 6px; width: 100%; }
+.ev-q-opts button { padding: 11px; border-radius: 14px; border: 2px solid #e5d6ff; background: #faf6ff; font: inherit; font-weight: 800; color: #4a2f6a; cursor: pointer; }
+.ev-q-opts button.ok { background: #e3f9df; border-color: #7ccf6e; }
+.ev-q-opts button.no { background: #ffe6ea; border-color: #ff8fa3; animation: evShakeX .35s; }
+@keyframes evShakeX { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.ev-go.glow { animation: glGachaGlowBtn 1.2s ease-in-out infinite; }
+@keyframes glGachaGlowBtn { 50% { box-shadow: 0 4px 0 #d9468a, 0 0 22px #ffd25e; transform: scale(1.05); } }
+/* 偶像說的韓文 */
+.gc-line { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 12px; border: 0; border-radius: 16px; background: linear-gradient(90deg, #fff0f8, #f3ecff); font: inherit; color: #4a2f6a; cursor: pointer; text-align: left; }
+.gc-line .ic { width: 24px; height: 24px; }
+.gc-line b { display: block; font-size: 16px; } .gc-line small { color: #8a6aa8; }

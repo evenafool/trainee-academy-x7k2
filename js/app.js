@@ -459,7 +459,7 @@ views.home = () => {
 };
 let homeSheetOpen = false;
 
-views.events = () => renderEvents($app, { backBar, cardHTML, speak, toast });
+views.events = () => renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ: () => { const k = pick(Object.keys(store.get().wrong).filter((x) => itemByKey(x))); const x = k && itemByKey(k); return x ? makeQuestion(x.deck, x.i) : null; } });
 views.closet = () => renderCloset($app, backBar);
 views.friends = (arg) => renderFriends($app, backBar, toast, true, arg || '');
 views.chat = (arg) => renderChat($app, arg, toast);

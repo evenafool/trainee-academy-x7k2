@@ -1,11 +1,11 @@
 // 每日／每週活動：今日扭蛋、連續打卡火焰＋補簽卡、每日一句、今日幸運色、本週主題、週日成果卡
 import { WORDS, LEVELS } from './course.js';
 import { DECKS } from './data.js';
-import { dayStr, ic, esc, pick, confetti, sparkleAt, flyText, listenOnce, speechMatches, sttOK } from './util.js';
+import { dayStr, ic, esc, pick, shuffle, speak as say, confetti, sparkleAt, flyText, listenOnce, speechMatches, sttOK } from './util.js';
 import { sfx } from './sound.js';
 import { avatarState, PIECES, isUnlocked, myLookSVG, avatarHTML, CARD_BOX } from './avatar.js';
 import * as store from './store.js';
-import { drawIdol, idolCardHTML, idolCard, featuredSeries } from './idolcards.js';
+import { drawIdol, idolCardHTML, idolCard, featuredSeries, idolLine } from './idolcards.js';
 
 const today = () => store.today();
 // 用日期算出固定的亂數：同一天每個人看到一樣的題目／幸運色
@@ -233,10 +233,28 @@ function showCeremony(step) {
 }
 
 
+
+// ───────── 扭蛋鑰匙：答對 3 題韓文才能轉（優先出學過的字）─────────
+const KEYS_NEED = 3;
+function keyState() { const e = ev(); if (e.keys?.day !== today()) e.keys = { day: today(), n: 0 }; return e.keys; }
+function keyQuestion(wrongQ) {
+  // 錯題本有東西：七成機會從錯題本出，答對就幫你消掉一次
+  const wq = Object.keys(store.get().wrong || {}).length && Math.random() < 0.7 && wrongQ?.();
+  if (wq && wq.options?.length) return { wrong: wq.key, ko: wq.prompt, tag: wq.tag, opts: wq.options, zh: wq.options[wq.answer], say: wq.speakAfter };
+  const learned = Object.keys(store.get().course?.learned || {});
+  const all = Object.entries(WORDS).filter(([, w]) => w.ko && w.zh);
+  const pool = all.filter(([id]) => learned.includes(id));
+  const [id, w] = pick(pool.length >= 4 ? pool : all);
+  const wrong = shuffle(all.filter(([x, y]) => x !== id && y.zh !== w.zh)).slice(0, 2).map(([, y]) => y.zh);
+  return { id, ko: w.ko, kr: w.kr, zh: w.zh, opts: shuffle([w.zh, ...wrong]), say: { text: w.ko, lang: 'ko-KR' } };
+}
+
 // ───────── 扭蛋開獎儀式：扭蛋掉出來 → 搖一搖 → 點開 → 閃光＋獎品 ─────────
 function gachaCeremony(p, prizeHTML, done) {
   const rare = p.kind === 'card' && p.rarity !== 'R';
   const tier = p.rarity === 'SSR' ? 'ssr' : rare ? 'sr' : 'n';
+  const card = p.kind === 'card' ? idolCard(p.idol) : null;
+  const line = card ? idolLine(card) : null;
   const box = document.createElement('dialog');
   box.className = `ev-gc t-${tier}`;
   box.innerHTML = `<div class="gc-stage">
@@ -245,7 +263,7 @@ function gachaCeremony(p, prizeHTML, done) {
         <img class="gc-closed" src="assets/art/icons/${rare ? 'gacha-rare' : 'gacha-capsule'}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'gc-ball'}))">
       </div>
       <p class="gc-tip">點一下打開！</p>
-      <div class="gc-prize" hidden>${prizeHTML(p)}</div>
+      <div class="gc-prize" hidden>${prizeHTML(p)}${line ? `<button type="button" class="gc-line" lang="ko">${ic('speaker')}<span><b>${esc(line[0])}</b><small>${esc(line[1])}</small></span></button>` : ''}</div>
       <button type="button" class="ev-go gc-ok" hidden>${ic('heart')}<b>收下</b></button>
     </div>`;
   document.body.append(box);
@@ -264,6 +282,7 @@ function gachaCeremony(p, prizeHTML, done) {
       box.querySelector('.gc-tip').hidden = true;
       box.querySelector('.gc-prize').hidden = false;
       box.querySelector('.gc-ok').hidden = false;
+      if (line) { setTimeout(() => say(line[0], 'ko-KR', 0.8), 700); box.querySelector('.gc-line').onclick = () => say(line[0], 'ko-KR', 0.8); }
       confetti(tier === 'ssr' ? 140 : tier === 'sr' ? 80 : 45, box);
       const r = cap.getBoundingClientRect();
       sparkleAt(r.left + r.width / 2, r.top + r.height / 2, tier === 'n' ? 10 : 22);
@@ -278,7 +297,7 @@ function gachaCeremony(p, prizeHTML, done) {
 }
 
 // ───────── 頁面 ─────────
-export function renderEvents($app, { backBar, cardHTML, speak, toast }) {
+export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) {
   const s = store.get();
   const e = ev();
   const d = today();
@@ -323,7 +342,8 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast }) {
         <div class="ev-base"><span class="ev-knob"></span><span class="ev-slot"></span></div></div>
       </div>
       <div class="ev-prize" id="evPrize">${prizeHTML(gotPrize)}</div>
-      ${gotPrize ? '<p class="ev-note">明天再來抽！</p>' : `<button type="button" class="ev-go" id="evSpin">${ic('star')}<b>轉一下</b></button>`}
+      ${gotPrize ? '<p class="ev-note">明天再來抽！</p>' : keyState().n >= KEYS_NEED ? `<button type="button" class="ev-go glow" id="evSpin">${ic('star')}<b>轉一下</b></button>`
+        : `<div class="ev-keys">${Array.from({ length: KEYS_NEED }, (_, i) => `<i class="${i < keyState().n ? 'on' : ''}">🔑</i>`).join('')}<small>答對 ${KEYS_NEED} 題韓文，拿到鑰匙就能轉！</small></div><div class="ev-quiz" id="evQuiz"></div>`}
     </article>
 
     <article class="ev-card ev-streak">
@@ -420,15 +440,51 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast }) {
 
   const $ = (sel) => $app.querySelector(sel);
   const fx = (el, text) => { const r = el.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top, 12); if (text) flyText(r.left + r.width / 2, r.top, text); };
-  const redraw = () => setTimeout(() => renderEvents($app, { backBar, cardHTML, speak, toast }), 1200);
+  const redraw = () => setTimeout(() => renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }), 1200);
 
+
+  const quizBox = $('#evQuiz');
+  const ask = () => {
+    if (!quizBox) return;
+    const q = keyQuestion(wrongQ);
+    const sayQ = () => q.say && say(q.say.text, q.say.lang, 0.75);
+    quizBox.innerHTML = `${q.wrong ? `<span class="ev-q-wb">${ic('wrong')} 錯題本複習・答對就消掉</span>` : ''}
+      <button type="button" class="ev-q-ko" ${q.wrong ? '' : 'lang="ko"'}>${q.say && !q.wrong ? ic('speaker') : ''}<b>${esc(q.ko)}</b><small>${esc(q.kr || '')}</small></button>
+      <p class="ev-q-t">${q.wrong ? esc(q.tag || '選出正確答案') : '這個韓文是什麼意思？'}</p>
+      <div class="ev-q-opts">${q.opts.map((o) => `<button type="button" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+    if (!q.wrong) sayQ();
+    quizBox.querySelector('.ev-q-ko').onclick = sayQ;
+    quizBox.querySelectorAll('[data-o]').forEach((b) => b.onclick = () => {
+      quizBox.querySelectorAll('[data-o]').forEach((x) => { x.disabled = true; if (x.dataset.o === q.zh) x.classList.add('ok'); });
+      const k = keyState();
+      if (b.dataset.o === q.zh) {
+        k.n++;
+        if (q.wrong) store.markAnswer(q.wrong, true); else store.reviewWord(q.id, true);
+        if (q.wrong) sayQ();
+        store.save();
+        sfx('reward');
+        fx(b, '🔑 +1');
+        const keys = $app.querySelectorAll('.ev-keys i');
+        keys[k.n - 1]?.classList.add('on', 'pop');
+        setTimeout(() => (k.n >= KEYS_NEED ? (confetti(30), renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ })) : ask()), 800);
+      } else {
+        b.classList.add('no');
+        if (q.wrong) store.markAnswer(q.wrong, false); else store.reviewWord(q.id, false);
+        store.save();
+        sfx('soft');
+        if (q.say) setTimeout(sayQ, 300);
+        setTimeout(ask, 2000);
+      }
+    });
+  };
+  ask();
   $('#evSpin')?.addEventListener('click', (ev2) => {
     ev2.currentTarget.disabled = true;
     const box = $('.ev-gacha');
     box.classList.add('spin');
     sfx('tap');
     const p = drawGacha();
-    setTimeout(() => { box.classList.remove('spin'); gachaCeremony(p, prizeHTML, () => renderEvents($app, { backBar, cardHTML, speak, toast })); }, 1300);
+    setTimeout(() => { box.classList.remove('spin'); gachaCeremony(p, prizeHTML, () => renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ })); }, 1300);
   });
   $('#evRescue')?.addEventListener('click', (x) => { if (rescue()) { sfx('reward'); fx(x.currentTarget, '火焰救回來了！'); confetti(30); redraw(); } });
   $app.querySelectorAll('.ev-say').forEach((b) => b.onclick = () => speak(b.dataset.say === 'ko' ? sent.ko : sent.en, b.dataset.say === 'ko' ? 'ko-KR' : 'en-US'));
