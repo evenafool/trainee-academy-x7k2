@@ -246,3 +246,26 @@ dialog.ev-gc::backdrop { background: radial-gradient(circle at 50% 45%, rgba(120
 .gc-line { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 12px; border: 0; border-radius: 16px; background: linear-gradient(90deg, #fff0f8, #f3ecff); font: inherit; color: #4a2f6a; cursor: pointer; text-align: left; }
 .gc-line .ic { width: 24px; height: 24px; }
 .gc-line b { display: block; font-size: 16px; } .gc-line small { color: #8a6aa8; }
+
+/* ───── 活動頁磁磚版 ───── */
+.ev-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ev-tile { position: relative; display: grid; justify-items: center; gap: 2px; padding: 12px 4px 10px; border: 0; border-radius: 20px; background: linear-gradient(180deg, #fff, var(--tint)); box-shadow: 0 4px 0 color-mix(in srgb, var(--tint) 70%, #b89ad8), 0 6px 14px rgba(160, 110, 200, .16); font: inherit; color: #4a2f6a; cursor: pointer; }
+.ev-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--tint) 70%, #b89ad8); }
+.ev-t-ic { position: relative; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 3px var(--tint); }
+.ev-t-ic .ic { width: 36px; height: 36px; }
+.ev-tile.hot .ev-t-ic .ic { animation: evFloat 1.4s ease-in-out infinite; }
+.ev-t-dot { position: absolute; top: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: #ff4d8d; border: 2px solid #fff; }
+.ev-t-sw { position: absolute; bottom: -2px; right: -2px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; }
+.ev-tile b { font-size: 13px; }
+.ev-tile small { font-size: 11px; font-weight: 800; color: #9a6ab8; }
+.ev-tile.hot small { color: #ff4d8d; }
+.ev-tile.lock { filter: saturate(.4); opacity: .75; }
+/* 底部滑出 */
+.ev-sheet { position: fixed; inset: 0; z-index: 400; background: rgba(40, 20, 60, .45); display: flex; align-items: flex-end; justify-content: center; animation: gcFlash .01s; }
+.ev-sheet[hidden] { display: none; }
+.ev-sheet-in { position: relative; width: min(100%, 560px); max-height: 86vh; overflow: auto; padding: 18px 12px calc(16px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: #fbf7ff; animation: evSheetUp .3s cubic-bezier(.2, .9, .3, 1.1); }
+.ev-sheet-in::before { content: ''; display: block; width: 44px; height: 5px; margin: -8px auto 10px; border-radius: 3px; background: #d9c8ee; }
+@keyframes evSheetUp { from { transform: translateY(100%); } }
+.ev-sheet-x { position: absolute; top: 10px; right: 12px; z-index: 2; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; color: #8a6aa8; font-size: 16px; box-shadow: 0 2px 6px rgba(120, 80, 160, .2); cursor: pointer; }
+.ev-sheet-body .ev-card { box-shadow: none; border: 0; }
+.ev { gap: 16px; }

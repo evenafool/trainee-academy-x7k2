@@ -333,6 +333,19 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
     return `<i class="ev-fl ${on ? 'on' : ''} ${off === 0 ? 'today' : ''}">${ic('fire')}<small>${['日', '一', '二', '三', '四', '五', '六'][new Date(day + 'T00:00:00').getDay()]}</small></i>`;
   }).join('');
 
+
+  // ───── 磁磚：一眼看到每個活動的狀態，點開才看細節（底部滑出）─────
+  const TILES = [
+    { k: 'streak', icon: 'fire', name: '連續打卡', val: `${streak} 天`, hot: canRescue() || s.lastDay !== d, tint: '#ffe3cf' },
+    { k: 'sent', icon: 'speaker', name: '每日一句', val: e.sentence === d ? '完成 ✓' : '+20', hot: e.sentence !== d, tint: '#e6dcff' },
+    { k: 'lucky', icon: 'closet', name: '幸運色', val: lucky.name, hot: e.lucky !== d && wearing, sw: lucky.hex, tint: `color-mix(in srgb, ${lucky.hex} 28%, #fff)` },
+    { k: 'week', icon: theme.icon, name: theme.name, val: `${Math.min(wk, WEEK_GOAL)}／${WEEK_GOAL}`, hot: weekReady(), tint: `color-mix(in srgb, ${theme.color} 30%, #fff)` },
+    { k: 'extra', icon: wkOpen ? 'book' : 'lock', name: '週末番外', val: !wkOpen ? '週五開' : xtDone ? '看完 ✓' : 'NEW', hot: wkOpen && !xtDone, lock: !wkOpen, tint: '#ffe0ee' },
+    { k: 'rank', icon: 'ko', name: '節奏排行', val: myBest ? `第 ${myRank} 名` : '去打歌', hot: false, tint: '#dcefff' },
+    ...(se ? [{ k: 'season', icon: se.icon, name: se.name, val: (e.seasons || {})[se.id + new Date().getFullYear()] ? '已收藏' : '徽章', hot: !(e.seasons || {})[se.id + new Date().getFullYear()], tint: '#e0f4ff' }] : []),
+    { k: 'debut', icon: 'trophy', name: '出道之路', val: `${dp.pct}%`, hot: false, tint: '#fff1c4' },
+    { k: 'report', icon: 'medal', name: '本週報告', val: isSun ? '今天！' : '看看', hot: isSun, tint: '#f4e6ff' },
+  ];
   $app.innerHTML = `
   <section class="ev">
     ${backBar('#/home', '活動', ic('medal'))}
@@ -349,7 +362,12 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
         : `<div class="ev-keys">${Array.from({ length: KEYS_NEED }, (_, i) => `<i class="${i < keyState().n ? 'on' : ''}">🔑</i>`).join('')}<small>答對 ${KEYS_NEED} 題韓文，拿到鑰匙就能轉！</small></div><div class="ev-quiz" id="evQuiz"></div>`}
     </article>
 
-    <article class="ev-card ev-streak">
+    <nav class="ev-tiles" aria-label="活動">${TILES.map((t) => `<button type="button" class="ev-tile ${t.hot ? 'hot' : ''} ${t.lock ? 'lock' : ''}" data-open="${t.k}" style="--tint:${t.tint}">
+      <span class="ev-t-ic">${ic(t.icon)}${t.sw ? `<i class="ev-t-sw" style="background:${t.sw}"></i>` : ''}${t.hot ? '<i class="ev-t-dot"></i>' : ''}</span>
+      <b>${esc(t.name)}</b><small>${esc(t.val)}</small></button>`).join('')}</nav>
+    <div class="ev-sheet" id="evSheet" hidden><div class="ev-sheet-in"><button type="button" class="ev-sheet-x" aria-label="關閉">✕</button><div class="ev-sheet-body"></div></div></div>
+    <div class="ev-store" hidden>
+    <article data-k="streak" class="ev-card ev-pop ev-streak">
       <h2>${ic('fire')} 連續打卡 <b class="ev-big">${streak}</b> 天</h2>
       <div class="ev-flames">${flames}</div>
       <div class="ev-tickets">${ic('fire')} 補簽卡 <b>×${e.tickets}</b></div>
@@ -357,7 +375,7 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
         : s.lastDay !== d ? `<a class="ev-go" href="#/talk">${ic('mic')}<b>今天還沒打卡，去上課</b></a>` : '<p class="ev-note">今天打卡完成，火焰燒起來了！</p>'}
     </article>
 
-    <article class="ev-card ev-sent ${e.sentence === d ? 'done' : ''}">
+    <article data-k="sent" class="ev-card ev-pop ev-sent ${e.sentence === d ? 'done' : ''}">
       <h2>${ic('speaker')} 每日一句 <small>今天已有 ${crowd().toLocaleString('zh-TW')} 位練習生完成</small></h2>
       <ul class="ev-lines">
         <li><i>${ic('zh')}</i><span>${esc(sent.zh)}</span></li>
@@ -369,7 +387,7 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
         : `<div class="ev-row">${sttOK ? `<button type="button" class="ev-go" id="evMic" data-lang="ko">${ic('mic')}<b>跟著念韓文</b></button>` : ''}<button type="button" class="ev-go ${sttOK ? 'ghost' : ''}" id="evSaid">${ic('star')}<b>我念完了 +20</b></button></div>`}
     </article>
 
-    <article class="ev-card ev-lucky" style="--lc:${lucky.hex}">
+    <article data-k="lucky" class="ev-card ev-pop ev-lucky" style="--lc:${lucky.hex}">
       <h2>${ic('closet')} 今日幸運色 <span class="ev-swatch"></span><b>${lucky.name}</b></h2>
       <div class="ev-lucky-row">
         <span class="ev-doll">${myLookSVG({ box: CARD_BOX, cls: 'ev-look' })}</span>
@@ -382,7 +400,7 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
       </div>
     </article>
 
-    <article class="ev-card ev-week" style="--tc:${theme.color}">
+    <article data-k="week" class="ev-card ev-pop ev-week" style="--tc:${theme.color}">
       <h2>${ic(theme.icon)} 本週主題：${theme.name} <small>${theme.desc}</small></h2>
       <div class="ev-bar"><i style="width:${Math.min(100, (wk / WEEK_GOAL) * 100)}%"></i><span>${Math.min(wk, WEEK_GOAL)}／${WEEK_GOAL} 次練習</span></div>
       ${e.weeks[weekStart()] ? `<p class="ev-note">${ic('medal')} 拿到「${theme.name}」徽章了！</p>`
@@ -391,7 +409,7 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
       ${Object.keys(e.weeks).length ? `<div class="ev-badges">${Object.entries(e.weeks).map(([w, id]) => { const t = THEMES.find((x) => x.id === id) || THEMES[0]; return `<span style="--tc:${t.color}" title="${w}">${ic(t.icon)}<small>${t.name}</small></span>`; }).join('')}</div>` : ''}
     </article>
 
-    <article class="ev-card ev-extra ${wkOpen ? 'hot' : 'lock'}">
+    <article data-k="extra" class="ev-card ev-pop ev-extra ${wkOpen ? 'hot' : 'lock'}">
       <h2>${ic('book')} 週末限定番外 <small>${wkOpen ? '週五～週日開放・本週限定劇照' : '每週五解鎖新的一集'}</small></h2>
       <div class="ev-xt-art"><img src="assets/art/${xt.img}.webp" alt="" onerror="this.remove()">${wkOpen ? '' : `<span class="ev-xt-lock">${ic('lock')}<b>週五見</b></span>`}<em>${esc(xt.title)}</em></div>
       ${!wkOpen ? '' : xtDone ? `<p class="ev-note">${ic('star')} 本週番外看完了，劇照收進下面的相簿</p>` : `<button type="button" class="ev-go" id="evExtra">${ic('book')}<b>看番外 +30</b></button>`}
@@ -399,7 +417,7 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
       ${Object.keys(e.extras).length ? `<div class="ev-album">${Object.entries(e.extras).map(([w, id]) => { const x = EXTRAS.find((y) => y.id === id); return x ? `<figure><img src="assets/art/${x.img}.webp" alt=""><figcaption>${esc(x.title)}</figcaption></figure>` : ''; }).join('')}</div>` : ''}
     </article>
 
-    <article class="ev-card ev-rank">
+    <article data-k="rank" class="ev-card ev-pop ev-rank">
       <h2>${ic('ko')} 節奏 40 音週排行 <small>本週指定曲：<b lang="ko">${SONG_NAME[song]}</b></small></h2>
       <ol class="ev-rk">${rank.map((r, i) => `<li class="${r.me ? 'me' : ''}"><i>${i + 1}</i><span>${esc(r.name)}</span><b>${r.score.toLocaleString()}</b></li>`).join('')}</ol>
       <div class="ev-row">
@@ -409,18 +427,18 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
       <p class="ev-hint">${myBest ? `你現在第 ${myRank} 名！` : '打一次指定曲就會上榜'}</p>
     </article>
 
-    ${se ? `<article class="ev-card ev-season s-${se.id}">
+    ${se ? `<article data-k="season" class="ev-card ev-pop ev-season s-${se.id}">
       <h2>${ic(se.icon)} 季節限定：${se.name} <small>${se.desc}</small></h2>
       ${(e.seasons ||= {})[se.id + new Date().getFullYear()] ? `<p class="ev-note">${ic('medal')} ${se.name}徽章已收藏</p>` : `<button type="button" class="ev-go" id="evSeason">${ic('medal')}<b>領${se.name}徽章 +30</b></button>`}
     </article>` : ''}
 
-    <article class="ev-card ev-debut">
+    <article data-k="debut" class="ev-card ev-pop ev-debut">
       <h2>${ic('trophy')} 出道之路 <small>${nextStep ? `下一站：${nextStep.name}（${nextStep.p}%）` : '你已經出道了！'}</small></h2>
       <div class="ev-road"><i style="width:${dp.pct}%"></i>${STEPS.map((x) => `<span class="${dp.pct >= x.p ? 'on' : ''}" style="left:${x.p}%"><b>${x.p}%</b></span>`).join('')}</div>
       <p class="ev-hint">上完 ${dp.done}／${dp.total} 課・每到一站都有典禮</p>
     </article>
 
-    <article class="ev-card ev-report ${isSun ? 'hot' : ''}">
+    <article data-k="report" class="ev-card ev-pop ev-report ${isSun ? 'hot' : ''}">
       <h2>${ic('trophy')} 本週練習生報告 <small>${isSun ? '週日限定・截圖分享吧！' : '每週日最完整'}</small></h2>
       <div class="ev-rep" id="evRep">
         <div class="ev-rep-top">
@@ -439,9 +457,26 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
       </div>
       <button type="button" class="ev-go" id="evShare">${ic('heart')}<b>分享給朋友</b></button>
     </article>
+    </div>
   </section>`;
 
-  const $ = (sel) => $app.querySelector(sel);
+  const $ = (sel) => $app.querySelector(sel) || document.querySelector(`body > .ev-sheet ${sel}`);
+  const sheet = $('#evSheet');
+  document.querySelectorAll('body > .ev-sheet').forEach((x) => x.remove());
+  document.body.append(sheet); // 放到最上層，才不會被導覽列蓋住
+  const openSheet = (k) => {
+    const art = $app.querySelector(`.ev-card[data-k="${k}"]`) || sheet.querySelector(`.ev-card[data-k="${k}"]`);
+    if (!art) return;
+    sheet.querySelector('.ev-sheet-body').replaceChildren(art);
+    sheet.hidden = false;
+    renderEvents.openK = k;
+    sfx('tap');
+  };
+  const closeSheet = () => { sheet.hidden = true; renderEvents.openK = null; renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }); };
+  $app.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => openSheet(b.dataset.open));
+  sheet.querySelector('.ev-sheet-x').onclick = closeSheet;
+  sheet.onclick = (x) => { if (x.target === sheet) closeSheet(); };
+  window.addEventListener('hashchange', () => { renderEvents.openK = null; sheet.remove(); }, { once: true });
   const fx = (el, text) => { const r = el.getBoundingClientRect(); sparkleAt(r.left + r.width / 2, r.top, 12); if (text) flyText(r.left + r.width / 2, r.top, text); };
   const redraw = () => setTimeout(() => renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }), 1200);
 
@@ -561,4 +596,6 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
       else { await navigator.clipboard.writeText(text); toast('已複製，貼給朋友吧！也可以直接截圖這張卡'); }
     } catch (err) { /* 取消分享 */ }
   };
+  if (renderEvents.openK) openSheet(renderEvents.openK);
+
 }
