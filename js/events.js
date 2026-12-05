@@ -342,7 +342,6 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
 
   // ───── 磁磚：一眼看到每個活動的狀態，點開才看細節（底部滑出）─────
   const TILES = [
-    { g: 'day', k: 'streak', icon: 'fire', name: '連續打卡', val: `${streak} 天`, hot: canRescue() || s.lastDay !== d, tint: '#ffe3cf' },
     { g: 'day', k: 'sent', icon: 'speaker', name: '每日一句', val: e.sentence === d ? '🔑 拿到了' : '+🔑 +20', hot: e.sentence !== d, tint: '#e6dcff' },
     { g: 'day', k: 'lucky', icon: 'closet', name: '幸運色', val: e.lucky === d ? '🔑 拿到了' : `${lucky.name}・+🔑`, hot: e.lucky !== d && wearing, sw: lucky.hex, tint: `color-mix(in srgb, ${lucky.hex} 28%, #fff)` },
     { g: 'week', k: 'week', icon: theme.icon, name: theme.name, val: `${Math.min(wk, WEEK_GOAL)}／${WEEK_GOAL}`, hot: weekReady(), tint: `color-mix(in srgb, ${theme.color} 30%, #fff)` },
@@ -372,7 +371,12 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
         <li class="${keySrc().quiz ? 'ok' : ''}">${ic('ko')}<b>答對韓文題</b><span>每題 +🔑</span></li>
       </ul>
       ${keysHave() >= KEYS_NEED ? `<button type="button" class="ev-go glow" id="evSpin">${ic('star')}<b>轉一下</b></button>` : `<p class="ev-keys-t">還差 ${KEYS_NEED - keysHave()} 把鑰匙・直接答題最快！</p><div class="ev-quiz" id="evQuiz"></div>`}`}
-      ${streak >= 2 ? `<p class="ev-luck">${ic('fire')} 連續打卡 ${streak} 天：稀有卡機率 UP</p>` : `<p class="ev-luck dim">${ic('fire')} 連續打卡越多天，越容易抽到稀有卡</p>`}
+      <div class="ev-g-streak">
+        <div class="ev-gs-h">${ic('fire')}<b>連續打卡 ${streak} 天</b><span class="ev-tickets">${ic('fire')} 補簽卡 ×${e.tickets}</span></div>
+        <div class="ev-flames">${flames}</div>
+        <p class="ev-luck ${streak >= 2 ? '' : 'dim'}">${streak >= 2 ? `連續 ${streak} 天：稀有卡機率 UP` : '連續打卡越多天，越容易抽到稀有卡'}</p>
+        ${canRescue() ? `<button type="button" class="ev-go warn" id="evRescue">${ic('fire')}<b>用補簽卡救回 ${s.streak} 天火焰</b></button>` : ''}
+      </div>
     </article>
 
     ${[['day', 'fire', '每日任務', '做完拿🔑轉扭蛋'], ['week', 'star', '每週・限定活動', '這週限定，錯過就沒有'], ['me', 'trophy', '我的成長', '看看自己進步多少']].map(([g, icn, title, sub]) => `<h2 class="pz-sec ev-g-${g}">${ic(icn)} ${title}<small>${sub}</small></h2>
@@ -381,13 +385,6 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
       <b>${esc(t.name)}</b><small>${esc(t.val)}</small></button>`).join('')}</nav>`).join('')}
     <div class="ev-sheet" id="evSheet" hidden><div class="ev-sheet-in"><button type="button" class="ev-sheet-x" aria-label="關閉">✕</button><div class="ev-sheet-body"></div></div></div>
     <div class="ev-store" hidden>
-    <article data-k="streak" class="ev-card ev-pop ev-streak">
-      <h2>${ic('fire')} 連續打卡 <b class="ev-big">${streak}</b> 天</h2>
-      <div class="ev-flames">${flames}</div>
-      <div class="ev-tickets">${ic('fire')} 補簽卡 <b>×${e.tickets}</b></div>
-      ${canRescue() ? `<button type="button" class="ev-go warn" id="evRescue">${ic('fire')}<b>用補簽卡救回 ${s.streak} 天火焰</b></button>`
-        : s.lastDay !== d ? `<a class="ev-go" href="#/talk">${ic('mic')}<b>今天還沒打卡，去上課</b></a>` : '<p class="ev-note">今天打卡完成，火焰燒起來了！</p>'}
-    </article>
 
     <article data-k="sent" class="ev-card ev-pop ev-sent ${e.sentence === d ? 'done' : ''}">
       <h2>${ic('speaker')} 每日一句 <small>今天已有 ${crowd().toLocaleString('zh-TW')} 位練習生完成</small></h2>
