@@ -237,6 +237,9 @@ function showCeremony(step) {
 // ───────── 扭蛋鑰匙：答對 3 題韓文才能轉（優先出學過的字）─────────
 const KEYS_NEED = 3;
 function keyState() { const e = ev(); if (e.keys?.day !== today()) e.keys = { day: today(), n: 0 }; return e.keys; }
+// 鑰匙來源：每日一句、穿幸運色各 1 把；其餘用答韓文題補（最多 3 把）
+const keySrc = () => { const e = ev(); const d = today(); return { sent: e.sentence === d, lucky: e.lucky === d, quiz: keyState().n }; };
+export const keysHave = () => { const k = keySrc(); return Math.min(KEYS_NEED, k.quiz + (k.sent ? 1 : 0) + (k.lucky ? 1 : 0)); };
 function keyQuestion(wrongQ) {
   // 錯題本有東西：七成機會從錯題本出，答對就幫你消掉一次
   const wq = Object.keys(store.get().wrong || {}).length && Math.random() < 0.7 && wrongQ?.();
@@ -337,8 +340,8 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
   // ───── 磁磚：一眼看到每個活動的狀態，點開才看細節（底部滑出）─────
   const TILES = [
     { g: 'day', k: 'streak', icon: 'fire', name: '連續打卡', val: `${streak} 天`, hot: canRescue() || s.lastDay !== d, tint: '#ffe3cf' },
-    { g: 'day', k: 'sent', icon: 'speaker', name: '每日一句', val: e.sentence === d ? '完成 ✓' : '+20', hot: e.sentence !== d, tint: '#e6dcff' },
-    { g: 'day', k: 'lucky', icon: 'closet', name: '幸運色', val: lucky.name, hot: e.lucky !== d && wearing, sw: lucky.hex, tint: `color-mix(in srgb, ${lucky.hex} 28%, #fff)` },
+    { g: 'day', k: 'sent', icon: 'speaker', name: '每日一句', val: e.sentence === d ? '🔑 拿到了' : '+🔑 +20', hot: e.sentence !== d, tint: '#e6dcff' },
+    { g: 'day', k: 'lucky', icon: 'closet', name: '幸運色', val: e.lucky === d ? '🔑 拿到了' : `${lucky.name}・+🔑`, hot: e.lucky !== d && wearing, sw: lucky.hex, tint: `color-mix(in srgb, ${lucky.hex} 28%, #fff)` },
     { g: 'week', k: 'week', icon: theme.icon, name: theme.name, val: `${Math.min(wk, WEEK_GOAL)}／${WEEK_GOAL}`, hot: weekReady(), tint: `color-mix(in srgb, ${theme.color} 30%, #fff)` },
     { g: 'week', k: 'extra', icon: wkOpen ? 'book' : 'lock', name: '週末番外', val: !wkOpen ? '週五開' : xtDone ? '看完 ✓' : 'NEW', hot: wkOpen && !xtDone, lock: !wkOpen, tint: '#ffe0ee' },
     { g: 'week', k: 'rank', icon: 'ko', name: '節奏排行', val: myBest ? `第 ${myRank} 名` : '去打歌', hot: false, tint: '#dcefff' },
@@ -351,18 +354,25 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
     ${backBar('#/home', '活動', ic('medal'))}
 
     <article class="ev-card ev-gacha ${gotPrize ? 'done' : ''}">
-      <h2>${ic('gift')} 今日扭蛋 <small>每天 1 次・答對 3 題韓文就能轉・本週主打：${featuredSeries(weekIdx()).name}${streak >= 2 ? `・連續 ${streak} 天好運 UP` : ''}</small></h2>
+      <h2>${ic('gift')} 今日扭蛋 <small>集滿 3 把🔑 轉 1 次・本週主打：${featuredSeries(weekIdx()).name}</small></h2>
       <div class="ev-machine" aria-hidden="true">
         <img class="ev-mc-img" src="assets/art/icons/gacha-machine.webp" alt="" onerror="this.remove()">
         <div class="ev-mc-css"><div class="ev-globe">${['#ff8fc8', '#b48cff', '#7ac8ff', '#ffd25e', '#9fd77a', '#ff9f7a'].map((c, i) => `<i style="--c:${c};--i:${i}"></i>`).join('')}</div>
         <div class="ev-base"><span class="ev-knob"></span><span class="ev-slot"></span></div></div>
       </div>
       <div class="ev-prize" id="evPrize">${prizeHTML(gotPrize)}</div>
-      ${gotPrize ? (location.hash === '#/events/test' ? `<button type="button" class="ev-go" onclick="location.reload()">${ic('star')}<b>測試：再抽一次</b></button>` : '<p class="ev-note">明天再來抽！</p>') : keyState().n >= KEYS_NEED ? `<button type="button" class="ev-go glow" id="evSpin">${ic('star')}<b>轉一下</b></button>`
-        : `<div class="ev-keys">${Array.from({ length: KEYS_NEED }, (_, i) => `<i class="${i < keyState().n ? 'on' : ''}">🔑</i>`).join('')}<small>答對 ${KEYS_NEED} 題韓文，拿到鑰匙就能轉！</small></div><div class="ev-quiz" id="evQuiz"></div>`}
+      ${gotPrize ? (location.hash === '#/events/test' ? `<button type="button" class="ev-go" onclick="location.reload()">${ic('star')}<b>測試：再抽一次</b></button>` : '<p class="ev-note">明天再來抽！</p>') : `
+      <div class="ev-keys">${Array.from({ length: KEYS_NEED }, (_, i) => `<i class="${i < keysHave() ? 'on' : ''}">🔑</i>`).join('')}</div>
+      <ul class="ev-rule">
+        <li class="${keySrc().sent ? 'ok' : ''}" data-open="sent">${ic('speaker')}<b>每日一句</b><span>${keySrc().sent ? '✓ 🔑' : '+🔑'}</span></li>
+        <li class="${keySrc().lucky ? 'ok' : ''}" data-open="lucky">${ic('closet')}<b>穿幸運色</b><span>${keySrc().lucky ? '✓ 🔑' : '+🔑'}</span></li>
+        <li class="${keySrc().quiz ? 'ok' : ''}">${ic('ko')}<b>答對韓文題</b><span>每題 +🔑</span></li>
+      </ul>
+      ${keysHave() >= KEYS_NEED ? `<button type="button" class="ev-go glow" id="evSpin">${ic('star')}<b>轉一下</b></button>` : `<p class="ev-keys-t">還差 ${KEYS_NEED - keysHave()} 把鑰匙・直接答題最快！</p><div class="ev-quiz" id="evQuiz"></div>`}`}
+      ${streak >= 2 ? `<p class="ev-luck">${ic('fire')} 連續打卡 ${streak} 天：稀有卡機率 UP</p>` : `<p class="ev-luck dim">${ic('fire')} 連續打卡越多天，越容易抽到稀有卡</p>`}
     </article>
 
-    ${[['day', 'fire', '每日任務', '每天都能做・領應援值'], ['week', 'star', '每週・限定活動', '這週限定，錯過就沒有'], ['me', 'trophy', '我的成長', '看看自己進步多少']].map(([g, icn, title, sub]) => `<h2 class="pz-sec ev-g-${g}">${ic(icn)} ${title}<small>${sub}</small></h2>
+    ${[['day', 'fire', '每日任務', '做完拿🔑轉扭蛋'], ['week', 'star', '每週・限定活動', '這週限定，錯過就沒有'], ['me', 'trophy', '我的成長', '看看自己進步多少']].map(([g, icn, title, sub]) => `<h2 class="pz-sec ev-g-${g}">${ic(icn)} ${title}<small>${sub}</small></h2>
     <nav class="ev-tiles" aria-label="${title}">${TILES.filter((t) => t.g === g).map((t) => `<button type="button" class="ev-tile ${t.hot ? 'hot' : ''} ${t.lock ? 'lock' : ''}" data-open="${t.k}" style="--tint:${t.tint}">
       <span class="ev-t-ic">${ic(t.icon)}${t.sw ? `<i class="ev-t-sw" style="background:${t.sw}"></i>` : ''}${t.hot ? '<i class="ev-t-dot"></i>' : ''}</span>
       <b>${esc(t.name)}</b><small>${esc(t.val)}</small></button>`).join('')}</nav>`).join('')}
@@ -504,8 +514,8 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
         sfx('reward');
         fx(b, '🔑 +1');
         const keys = $app.querySelectorAll('.ev-keys i');
-        keys[k.n - 1]?.classList.add('on', 'pop');
-        setTimeout(() => (k.n >= KEYS_NEED ? (confetti(30), renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ })) : ask()), 800);
+        keys[keysHave() - 1]?.classList.add('on', 'pop');
+        setTimeout(() => (keysHave() >= KEYS_NEED ? (confetti(30), renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ })) : ask()), 800);
       } else {
         b.classList.add('no');
         if (q.wrong) store.markAnswer(q.wrong, false); else store.reviewWord(q.id, false);

@@ -296,3 +296,16 @@ nav.ev-tiles:last-child { margin-bottom: 120px; }
 .pz-sec small { margin-left: 6px; font-size: 11px; font-weight: 600; color: #9a83b0; }
 .pz-sec.ev-g-day { background: #ffe6d6; } .pz-sec.ev-g-week { background: #e9dfff; } .pz-sec.ev-g-me { background: #fff1c4; }
 .ev > .pz-sec { justify-self: start; margin: 6px 0 -6px; }
+/* 扭蛋規則條 */
+.ev-keys-t { margin: 8px 0 0; font-size: 13px; font-weight: 800; color: #b0479a; }
+.ev-rule { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ev-rule li { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; border-radius: 14px; background: #fff; border: 2px dashed #e5d6ff; cursor: pointer; }
+.ev-rule li .ic { width: 26px; height: 26px; }
+.ev-rule li b { font-size: 11px; color: #5a3d78; }
+.ev-rule li span { font-size: 11px; font-weight: 800; color: #c2479a; }
+.ev-rule li.ok { border-style: solid; border-color: #9fdc8f; background: #effbe9; }
+.ev-rule li.ok span { color: #3f9a2f; }
+.ev-rule li:not([data-open]) { cursor: default; }
+.ev-luck { margin: 10px 0 0; display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; background: #fff1e3; color: #d9661f; font-size: 12px; font-weight: 800; }
+.ev-luck .ic { width: 18px; height: 18px; }
+.ev-luck.dim { background: #f6f1fa; color: #9a83b0; }
