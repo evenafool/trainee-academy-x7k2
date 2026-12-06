@@ -490,7 +490,7 @@ async function recall(my, tally, w, lang) {
   if (ok) {
     tally.good++;
     sfx('right');
-    await say(my, [[pick(PRAISE), 'zh-TW'], [target, lang]], `${pick(PRAISE)}　${target}`);
+    { const pr = pick(PRAISE); await say(my, [[pr, 'zh-TW'], [target, lang]], `${pr}　${target}`); }
   } else {
     sfx('soft');
     await say(my, [['答案是：', 'zh-TW'], [target, lang, true]], `答案是：${target}${lang === 'ko-KR' ? `（${w.kr}）` : ''}${w.note ? `\n小撇步：${w.note}` : ''}`);
