@@ -1,6 +1,6 @@
 // 每日獎勵：每上完一天課發一個收藏品（虛構偶像小卡或應援周邊），事先公開、不抽卡
 // 有 assets/art/card-<成員>.webp 就用插圖，沒有就用設計好的卡面
-import { LEVELS, KEEPSAKES } from './course.js';
+import { LEVELS, KEEPSAKES, STORIES } from './course.js';
 
 export const MEMBERS = [
   { id: 'luna', name: '露娜', ko: '루나', group: 'NOVA', role: '隊長・主唱', color: '#6c4bd8', emoji: '🌙', hello: '오늘도 화이팅!', zh: '今天也加油！' },
@@ -45,6 +45,16 @@ export function rewardForDay(n) {
   }
   const it = MERCH[(n / 2 - 1) % MERCH.length];
   return { id: `merch-${it.id}-${n}`, kind: 'merch', merch: it.id, rarity, name: it.name };
+}
+
+// 每一集都有一張「劇照小卡」（用那一集的短劇封面）：當天的收藏品本來就是劇照的，就是那一張；
+// 其他天（收藏品是回憶小物）上完課再多送一張。上過的集數一律算拿到，舊玩家不用重玩
+export function stillForDay(n) {
+  const r = rewardForDay(n);
+  if (r.kind === 'scene') return r;
+  const lv = LEVELS.filter((l) => !l.boss)[n - 1];
+  if (!lv || !STORIES[lv.id]) return null;
+  return { id: `still-${lv.id}`, kind: 'scene', level: lv.id, name: `劇照・${STORIES[lv.id].title}`, rarity: 'R' };
 }
 
 export const memberById = (id) => MEMBERS.find((m) => m.id === id);

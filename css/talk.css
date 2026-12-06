@@ -137,3 +137,12 @@
   .talk:is([data-mode="lesson"], [data-mode="replay"]) .talk-words .tword .tw-ko { font-size: 16px; font-weight: 900; color: #c97b84; word-break: keep-all; overflow-wrap: anywhere; }
   .talk:is([data-mode="lesson"], [data-mode="replay"]) .talk-words .tword small { display: none; }
 }
+
+/* 暫停／繼續：暫停中大麥克風變灰、「繼續上課」鍵發光跳動，一看就知道按哪裡接著上 */
+.orb[data-state="paused"] { background: linear-gradient(135deg, #c9bfb6, #a99c90); box-shadow: 0 6px 14px rgba(120, 100, 90, .3); }
+#stopTalkBtn.paused { box-shadow: 0 0 0 4px rgba(224, 163, 169, .35), 0 6px 16px rgba(201, 123, 132, .45); }
+#stopTalkBtn .ic { width: 1.2em; height: 1.2em; vertical-align: -.25em; }
+@media (prefers-reduced-motion: no-preference) {
+  #stopTalkBtn.paused { animation: pauseBob 1.2s ease-in-out infinite; }
+}
+@keyframes pauseBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px) scale(1.04); } }

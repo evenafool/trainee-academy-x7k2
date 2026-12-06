@@ -2,7 +2,7 @@
 //   ・卡冊裡一頁 9 格透明卡套，左右滑或按箭頭翻頁；點卡片放大看說明（文字都收在放大的地方）
 import * as store from './store.js';
 import { LEVELS } from './course.js';
-import { rewardForDay, rewardHTML, memberById } from './rewards.js';
+import { rewardForDay, stillForDay, rewardHTML, memberById } from './rewards.js';
 import { EGGS, eggState, secretCard, eggBoxes } from './eggs.js';
 import { esc, ic, speak } from './util.js';
 import { sfx } from './sound.js';
@@ -51,7 +51,18 @@ function slotsOf(book, cardHTML) {
   const days = LEVELS.filter((l) => !l.boss);
   const total = Math.max(days.length, ...(s.collection || []).map((r) => r.day));
   const out = [];
+  const cleared = s.course?.cleared || {};
+  // 劇照小卡冊：每一集一張；上過的集數就算拿到（以前沒發的自動補上，不用重玩）
+  if (book.id === 'photo') {
+    for (let n = 1; n <= days.length; n++) {
+      const r = stillForDay(n);
+      if (!r) continue;
+      const has = got.has(n) || !!cleared[days[n - 1].id];
+      out.push({ key: `d${n}`, r, got: has, day: n, title: got.get(n)?.title || days[n - 1].title, at: got.get(n)?.at });
+    }
+  }
   for (let n = 1; n <= total; n++) {
+    if (book.id === 'photo' && n <= days.length) continue;
     const r = got.get(n) || rewardForDay(n);
     const photo = r.kind === 'scene' || r.kind === 'card';
     if ((book.id === 'photo') !== photo) continue;
@@ -178,7 +189,7 @@ function zoom(book, x) {
     }
   } else {
     card = rewardHTML(x.r, { big: true, locked: !x.got });
-    info = x.got ? `<b>${esc(x.r.name)}</b><small>第 ${x.day} 天「${esc(x.title)}」上完拿到・${fmtDate(x.at)}</small>` : `<b>還沒拿到</b><small>上完第 ${x.day} 天的課就會拿到</small>`;
+    info = x.got ? `<b>${esc(x.r.name)}</b><small>第 ${x.day} 天「${esc(x.title)}」上完拿到${x.at ? `・${fmtDate(x.at)}` : ''}</small>` : `<b>還沒拿到</b><small>上完第 ${x.day} 天的課就會拿到</small>`;
   }
   const box = document.createElement('div');
   box.className = 'bk-zoom';

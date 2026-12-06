@@ -108,10 +108,12 @@ export function speak(text, lang, rate) {
   play(splitKo(text, lang).map(([p, l]) => utter(p, l, l === lang ? rate : koRate(l))));
 }
 // 念完才 resolve；沒有語音時依字數估算時間
+let speakGen = 0; // stopSpeaking() 時加一：分段念的句子，被停掉後剩下的段落也不再念
 export async function speakAsync(text, lang, rate) {
   const parts = splitKo(text, lang);
   if (parts.length > 1) {
-    for (const [p, l] of parts) await speakOne(p, l, l === lang ? rate : koRate(l));
+    const g = speakGen;
+    for (const [p, l] of parts) { if (g !== speakGen) return; await speakOne(p, l, l === lang ? rate : koRate(l)); }
     return;
   }
   return speakOne(text, lang, rate);
@@ -165,7 +167,7 @@ export function chime() {
     o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.3);
   } catch (e) { /* 沒有音效也沒關係 */ }
 }
-export const stopSpeaking = () => { clearTimeout(queueTimer); return ttsOK && speechSynthesis.cancel(); };
+export const stopSpeaking = () => { speakGen++; clearTimeout(queueTimer); return ttsOK && speechSynthesis.cancel(); };
 
 // ───────── 跟讀（語音辨識） ─────────
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;

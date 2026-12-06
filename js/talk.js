@@ -6,7 +6,7 @@
 import { LEVELS, WORDS, STORIES, TEASERS, BADGES, INTROS } from './course.js';
 import * as store from './store.js';
 import { esc, ic, wic, pick, shuffle, sleep, speakAsync, stopSpeaking, ttsOK, dayStr, confetti, micEvent } from './util.js';
-import { rewardForDay, rewardHTML } from './rewards.js';
+import { rewardForDay, stillForDay, rewardHTML } from './rewards.js';
 import { sfx, duck } from './sound.js';
 import { openDrama, closeDrama, openStage, panelSrcs } from './drama.js';
 import { THEMES } from './themes.js';
@@ -28,10 +28,52 @@ let stage = null; // 上台演出時的舞台（對話框、麥克風、導演�
 const langOf = (t) => (/[가-힯]/.test(t) ? 'ko-KR' : /^[A-Za-z]/.test(t) ? 'en-US' : 'zh-TW');
 
 class Stop extends Error {}
+
+// 暫停／繼續：按「暫停」老師和麥克風都先停下來，再按一次（或按大麥克風）從剛剛那句接著上，不會重來
+let paused = false;
+let resumers = [];
+let pauseHook = null; // 收音中按暫停：hear() 先放下麥克風，繼續後重新收音
+let beforePause = null;
+async function gate(my) {
+  let waited = false;
+  while (paused) { waited = true; await new Promise((res) => resumers.push(res)); }
+  if (my !== session) throw new Stop();
+  return waited;
+}
+function paintPause() {
+  const b = q('#stopTalkBtn');
+  if (!b) return;
+  b.innerHTML = paused ? `${ic('mic')} 繼續上課` : '暫停';
+  b.classList.toggle('strong', paused);
+  b.classList.toggle('paused', paused);
+  b.setAttribute('aria-pressed', paused ? 'true' : 'false');
+}
+function pauseTalk() {
+  if (paused) return;
+  const orb = q('#orb');
+  beforePause = { state: orb.dataset.state, label: q('#orbLabel').textContent };
+  paused = true;
+  stopSpeaking();
+  pauseHook?.();
+  setOrb('paused', stage ? '暫停中，按麥克風接著演' : '暫停中，按「繼續上課」接著上');
+  q('#stopTalkBtn').hidden = false;
+  paintPause();
+}
+function resumeTalk() {
+  if (!paused) return;
+  paused = false;
+  paintPause();
+  const b = beforePause; beforePause = null;
+  if (b?.state === 'retry') setOrb('retry', b.label);
+  else setOrb('speaking', '準備繼續…');
+  const rs = resumers; resumers = [];
+  rs.forEach((r) => r());
+}
 const AGAIN = Symbol('again');
 
 export function stopTalk() {
   session++;
+  paused = false; resumers = []; pauseHook = null; beforePause = null;
   closeDrama();
   stage = null;
   stopSpeaking();
@@ -176,12 +218,13 @@ function setOrb(state, label) {
   const orb = q('#orb');
   orb.dataset.state = state;
   orb.innerHTML = ic(state === 'speaking' ? 'speaker' : 'mic', 'orb-ic');
-  orb.setAttribute('aria-label', state === 'speaking' ? '打斷老師，換我說' : state === 'listening' ? '正在聽你說' : '開始用說的上課');
+  orb.setAttribute('aria-label', state === 'paused' ? '繼續上課' : state === 'speaking' ? '打斷老師，換我說' : state === 'listening' ? '正在聽你說' : '開始用說的上課');
   q('#orbLabel').textContent = label;
-  q('#orbHint').textContent = state === 'listening' ? '聽到「叮」就可以說，說完停一下' : state === 'speaking' ? '想說話隨時按麥克風' : '';
+  q('#orbHint').textContent = state === 'paused' ? '休息一下沒關係，回來再按繼續' : state === 'listening' ? '聽到「叮」就可以說，說完停一下' : state === 'speaking' ? '想說話隨時按麥克風' : '';
   q('#skipBtn').hidden = state !== 'listening';
   q('#againBtn').hidden = state !== 'listening' || !againNow;
   q('#stopTalkBtn').hidden = state === 'idle';
+  paintPause();
   stage?.mic(state, label, { again: !!againNow });
 }
 function addCard(who, text, cls = '') {
@@ -202,8 +245,17 @@ function addCard(who, text, cls = '') {
 
 // ───────── 說與聽 ─────────
 // segments：[文字, 語言, 是否特慢]；外語自動放慢
+// 念一段；念到一半按暫停 → 按繼續後這一段從頭再念一次
+async function speakSeg(my, text, lang, extraSlow, label) {
+  for (;;) {
+    if (await gate(my)) { setOrb('speaking', label); duck(true); }
+    if (ttsOK) await speakAsync(text, lang, rateFor(lang, extraSlow));
+    if (!paused) return;
+  }
+}
+
 async function say(my, segments, show, who = 't') {
-  if (my !== session) throw new Stop();
+  await gate(my);
   addCard(who, show ?? segments.map((s) => s[0]).join(''));
   if (wantTalk) return;
   setOrb('speaking', '老師說話中…');
@@ -211,7 +263,7 @@ async function say(my, segments, show, who = 't') {
   for (const [text, lang, extraSlow] of segments) {
     if (my !== session) throw new Stop();
     if (wantTalk) break;
-    if (ttsOK) await speakAsync(text, lang, rateFor(lang, extraSlow));
+    await speakSeg(my, text, lang, extraSlow, '老師說話中…');
     await sleep(lang === 'zh-TW' ? 120 : 350); // 外語念完停一下，留時間在腦中重複
   }
   duck(false);
@@ -219,14 +271,14 @@ async function say(my, segments, show, who = 't') {
 }
 
 async function sayQuiet(my, segments) {
-  if (my !== session) throw new Stop();
+  await gate(my);
   if (wantTalk) return;
   setOrb('speaking', '演出中…');
   duck(true);
   for (const [text, lang, extraSlow] of segments) {
     if (my !== session) throw new Stop();
     if (wantTalk) break;
-    if (ttsOK) await speakAsync(text, lang, rateFor(lang, extraSlow));
+    await speakSeg(my, text, lang, extraSlow, '演出中…');
     await sleep(lang === 'zh-TW' ? 120 : 300);
   }
   duck(false);
@@ -269,10 +321,10 @@ function hear(my, lang, model) {
     let interim = '';
     let quietTimer = null;
     let note = null;
-    const started = Date.now();
+    let started = Date.now();
     let ready = false;
     const showReady = () => {
-      if (ready || done || my !== session) return;
+      if (ready || done || paused || my !== session) return;
       ready = true;
       note = addCard('s', '我在聽，請說…', 'live');
       setOrb('listening', lang === 'ko-KR' ? '用韓文說說看' : lang === 'en-US' ? '用英文說說看' : '用說的回答我');
@@ -281,6 +333,7 @@ function hear(my, lang, model) {
     const finish = (val) => {
       if (done) return;
       done = true;
+      pauseHook = null;
       micEvent(false);
       clearTimeout(quietTimer);
       skipNow = againNow = null;
@@ -294,10 +347,26 @@ function hear(my, lang, model) {
       }
       resolve(val ?? (alts.length ? alts : interim ? [interim] : []));
     };
+    // 收音中按暫停：放下麥克風、丟掉聽到一半的；按繼續後重新收音（重新叮一聲）
+    pauseHook = () => {
+      clearTimeout(quietTimer);
+      alts = []; interim = '';
+      const r = rec; rec = null;
+      try { r?.abort(); } catch (e) { /* */ }
+      micEvent(false);
+      note?.remove(); note = null; ready = false;
+      gate(my).then(() => {
+        if (done || my !== session) return;
+        started = Date.now();
+        micEvent(true);
+        startRec();
+        setTimeout(showReady, 1500);
+      }).catch(() => finish(null));
+    };
     skipNow = () => finish(null);
     againNow = model ? () => finish(AGAIN) : null;
     const startRec = () => {
-      if (done || my !== session) return;
+      if (done || paused || my !== session) return;
       const r = new Rec();
       rec = r;
       r.lang = lang;
@@ -306,6 +375,7 @@ function hear(my, lang, model) {
       r.maxAlternatives = 5;
       r.onaudiostart = showReady;
       r.onresult = (e) => {
+        if (rec !== r) return;
         showReady();
         interim = '';
         for (const res of e.results) {
@@ -318,24 +388,26 @@ function hear(my, lang, model) {
         quietTimer = setTimeout(() => finish(), alts.length ? 1200 : 2200); // 說完停一下就結束
       };
       r.onerror = (e) => {
-        if (e.error === 'no-speech' || e.error === 'aborted') return;
+        if (rec !== r || e.error === 'no-speech' || e.error === 'aborted') return;
         done = true;
+        pauseHook = null;
         micEvent(false);
         clearTimeout(quietTimer);
         note?.remove();
         reject(new Error(e.error));
       };
       r.onend = () => {
-        if (done) return;
+        if (done || rec !== r) return;
         if (!alts.length && !interim && Date.now() - started < 15000) { startRec(); return; } // 沒聽到就再聽
         finish();
       };
       // 上一個辨識還沒完全放開麥克風時 start() 會丟錯：等一下再試，不要直接當成失敗
-      try { r.start(); } catch (err) { if (Date.now() - started < 3000) setTimeout(startRec, 300); else { done = true; micEvent(false); reject(err); } }
+      try { r.start(); } catch (err) { if (Date.now() - started < 3000) setTimeout(startRec, 300); else { done = true; pauseHook = null; micEvent(false); reject(err); } }
     };
     setTimeout(() => {
       if (my !== session) { finish(null); return; }
       duck(true);
+      if (paused) return; // 暫停中：按繼續後由 pauseHook 開麥克風
       micEvent(true);
       startRec();
       setTimeout(showReady, 1500); // 沒有 audiostart 事件的瀏覽器：1.5 秒後當作準備好
@@ -608,7 +680,12 @@ ${old.zh}`);
   await say(my, [[`太厲害了！今天拿到 ${res.stars} 顆星，應援值加 ${res.xp}！`, 'zh-TW']],
     `今天的課完成了！\n${'★'.repeat(res.stars)}${'☆'.repeat(3 - res.stars)}　應援值 +${res.xp}${res.earned.length ? `\n新勳章：${res.earned.map((b) => b.name).join('、')}` : ''}`);
   await goalCheck(my, res);
-  if (res.reward) await revealReward(my, res.reward);
+  if (res.reward) {
+    await revealReward(my, res.reward);
+    // 收藏品是回憶小物的那幾天，再多送一張這一集的劇照小卡
+    const still = res.reward.kind === 'scene' ? null : stillForDay(n);
+    if (still) await revealReward(my, still);
+  }
   if (TEASERS[lv.id]) await say(my, [[TEASERS[lv.id], 'zh-TW']], `下集預告\n${TEASERS[lv.id]}`);
   await say(my, [['明天見！', 'zh-TW'], ['오늘도 수고했어요!', 'ko-KR'], ['Great job today!', 'en-US']], '今天就練到這裡，明天記得回來喔！\n韓　오늘도 수고했어요!（辛苦了！）\n英　Great job today!');
   return res;
@@ -651,6 +728,7 @@ async function runExtras(my, tally, lv, stepIdx) {
 // 麥克風按鈕的共用動作：老師說話中→打斷換我說；麥克風壞掉→重試
 function orbAction() {
   const state = q('#orb').dataset.state;
+  if (paused) { resumeTalk(); return true; }
   if (state === 'speaking') { wantTalk = true; stopSpeaking(); return true; }
   if (state === 'retry') { resumeMic?.(); return true; }
   return false;
@@ -667,7 +745,7 @@ async function playDialogue(my, tally, lv, stepIdx, n) {
   stage.onMic(orbAction);
   stage.onAgain(() => againNow?.());
   stage.onSkip(() => skipNow?.());
-  stage.onClose(() => { stopTalk(); setOrb('idle', '按一下大麥克風，重新開始'); });
+  stage.onClose(() => (paused ? resumeTalk() : pauseTalk())); // 舞台的 ✕ 也只是暫停，不會整堂課重來
   try {
     if (INTROS[lv.id]) {
       stage.show({ name: '旁白', text: INTROS[lv.id], narr: true });
@@ -888,7 +966,7 @@ export function renderTalk($app, arg = '') {
             <div class="orb-text"><b id="orbLabel">按麥克風，開始${mode === 'drill' ? '特訓' : mode === 'replay' ? '回放' : mode === 'boss' ? '挑戰' : '上課'}</b><small id="orbHint"></small></div>
             <button class="pill-btn" id="againBtn" type="button" hidden>${ic('speaker')} 再聽一次</button>
             <button class="pill-btn" id="skipBtn" type="button" hidden>跳過</button>
-            <button class="pill-btn" id="stopTalkBtn" type="button" hidden>停止</button>
+            <button class="pill-btn" id="stopTalkBtn" type="button" aria-pressed="false" hidden>暫停</button>
           </div>
           <div class="done-bar" id="doneBar" hidden><a class="pill-btn strong" href="#/home">回首頁</a><a class="pill-btn" href="#/map">章節地圖</a><a class="pill-btn" href="#/talk/drill">語音特訓</a></div>
         </section>
@@ -933,5 +1011,6 @@ export function renderTalk($app, arg = '') {
   };
   q('#skipBtn').onclick = () => skipNow?.();
   q('#againBtn').onclick = () => againNow?.();
-  q('#stopTalkBtn').onclick = () => { stopTalk(); setOrb('idle', '按一下大麥克風，重新開始'); };
+  // 暫停鍵：按一下暫停，再按一下從剛剛那句接著上（不會整堂課重來）
+  q('#stopTalkBtn').onclick = () => (paused ? resumeTalk() : pauseTalk());
 }
