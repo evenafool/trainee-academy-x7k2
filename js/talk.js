@@ -1,6 +1,6 @@
 // 語音教室：按一下麥克風，敏雅老師用說的帶課；孩子用說的回答，不用打字
 // 三種模式共用同一套語音引擎：
-//   #/talk 或 #/talk/3     上新課（先演短劇 → 複習舊字 → 3 個新字 → 記憶挑戰 → 整句分段跟讀 → 演對話）
+//   #/talk 或 #/talk/3     上新課（先複習昨天的字 → 演今天短劇 → 3 個新字 → 記憶挑戰 → 整句分段跟讀 → 演對話）
 //   #/talk/3-replay        回放舊篇章（重看短劇＋重演對話，複習用）
 //   #/talk/drill           語音特訓（舊字隨機抽考、舊句子再練一次）
 import { LEVELS, WORDS, STORIES, TEASERS, BADGES, INTROS } from './course.js';
@@ -523,24 +523,18 @@ function oldLines(excludeId, n) {
 
 // ───────── 上新課 ─────────
 async function runLesson(my, lv, n) {
-  steps = ['看短劇', '複習', '第 1 個字', '第 2 個字', '第 3 個字', '記憶挑戰', '整句跟讀', '演對話（韓）', '演對話（英）', '延伸字', '收尾'];
+  steps = ['複習昨天', '看短劇', '第 1 個字', '第 2 個字', '第 3 個字', '記憶挑戰', '整句跟讀', '演對話（韓）', '演對話（英）', '延伸字', '收尾'];
   const name = store.get().profile.name;
   const words = lv.words.map((id) => WORDS[id]);
   const tally = { good: 0, tries: 0 };
 
-  setStep(0);
   await say(my, [[`嗨，${name}！今天是第 ${n} 天。`, 'zh-TW']], `嗨，${name}！今天是第 ${n} 天「${lv.title}」`);
-  await playDrama(my, lv, n);
-  await say(my, [[`這一集會用到三個新字：${words.map((w) => w.zh).join('、')}。準備好就說「好」！`, 'zh-TW']],
-    `這集的三個新字：${words.map((w) => w.zh).join('、')}\n準備好就說「好」！`);
-  await hearSafe(my, 'zh-TW', false);
-
-  setStep(1);
+  setStep(0);
   // 複習昨天那一集短劇裡的三個字：先看昨天的劇照和那句台詞，再回想韓文／英文
   const yd = prevDay(lv);
   const olds = yesterdayWords(lv);
   if (yd && olds.length) {
-    await say(my, [[`先熱身！還記得昨天的短劇「${STORIES[yd.id]?.title || yd.title}」嗎？`, 'zh-TW']], `複習昨天的短劇：${STORIES[yd.id]?.title || yd.title}`);
+    await say(my, [[`上新課前先熱身！還記得昨天的短劇「${STORIES[yd.id]?.title || yd.title}」嗎？`, 'zh-TW']], `複習昨天的短劇：${STORIES[yd.id]?.title || yd.title}`);
     for (const [i, w] of olds.entries()) {
       const dl = dramaLineFor(yd, w);
       if (dl) {
@@ -550,8 +544,21 @@ async function runLesson(my, lv, n) {
       }
       await recall(my, tally, w, i % 2 ? 'en-US' : 'ko-KR');
     }
+    const old = yesterdayLine(lv);
+    if (old) {
+      await say(my, [['還有昨天你說的這句：', 'zh-TW']], `還記得昨天「${old.from}」你說的這句嗎？
+${old.zh}`);
+      await shadow(my, tally, old.ko, 'ko-KR', '');
+    }
+    await say(my, [['熱身完成！來看今天的新短劇。', 'zh-TW']], '熱身完成！來看今天的新短劇 ▶');
     setScene('story', lv.id, `短劇：${STORIES[lv.id].title}`);
   }
+
+  setStep(1);
+  await playDrama(my, lv, n);
+  await say(my, [[`這一集會用到三個新字：${words.map((w) => w.zh).join('、')}。準備好就說「好」！`, 'zh-TW']],
+    `這集的三個新字：${words.map((w) => w.zh).join('、')}\n準備好就說「好」！`);
+  await hearSafe(my, 'zh-TW', false);
 
   for (const [i, w] of words.entries()) {
     setStep(2 + i);
@@ -593,11 +600,6 @@ async function runLesson(my, lv, n) {
 
   await playDialogue(my, tally, lv, 7, n);
 
-  const old = yesterdayLine(lv);
-  if (old) {
-    await say(my, [['最後，還記得昨天你說的這句嗎？', 'zh-TW']], `還記得昨天「${old.from}」你說的這句嗎？\n${old.zh}`);
-    await shadow(my, tally, old.ko, 'ko-KR', '');
-  }
 
   await runExtras(my, tally, lv, 9);
 
