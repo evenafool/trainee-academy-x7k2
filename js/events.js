@@ -3,7 +3,7 @@ import { WORDS, LEVELS } from './course.js';
 import { DECKS } from './data.js';
 import { dayStr, ic, esc, pick, shuffle, speak as say, confetti, sparkleAt, flyText, listenOnce, speechMatches, sttOK } from './util.js';
 import { sfx } from './sound.js';
-import { avatarState, PIECES, isUnlocked, myLookSVG, avatarHTML, CARD_BOX } from './avatar.js';
+import { avatarState, PIECES, ITEMS, OUTFITS, DEFAULT_WEAR, isUnlocked, myLookSVG, avatarHTML, CARD_BOX } from './avatar.js';
 import * as store from './store.js';
 import { drawIdol, idolCardHTML, idolCard, featuredSeries, idolLine } from './idolcards.js';
 
@@ -55,10 +55,14 @@ export function luckyColor() {
   const list = ok.length ? ok : COLORS;
   return list[hash('lucky' + today()) % list.length];
 }
-function wearingLucky(c) {
-  const w = avatarState().wear || {};
-  return Object.values(w).some((id) => { const p = PIECES.find((x) => x.id === id); return p && c.re.test(p.name); });
+// 現在身上看得到的衣服名稱：整套造型看套裝說明；自己搭配時，空著的部位算預設那件
+function wornNames() {
+  const a = avatarState();
+  if (a.outfit && a.outfit !== 'fan') { const o = OUTFITS.find((x) => x.id === a.outfit); return o ? [o.name, o.desc] : []; }
+  const w = { ...DEFAULT_WEAR, ...(a.wear || {}) };
+  return Object.values(w).map((id) => [...PIECES, ...ITEMS].find((x) => x.id === id)?.name).filter(Boolean);
 }
+function wearingLucky(c) { return wornNames().some((n) => c.re.test(n)); }
 
 // ───────── 每日一句 ─────────
 let SENTS = null;
@@ -310,6 +314,10 @@ export function renderEvents($app, { backBar, cardHTML, speak, toast, wrongQ }) 
   const streak = streakNow();
   const lucky = luckyColor();
   const wearing = wearingLucky(lucky);
+  // 穿對幸運色：一進活動頁就自動給鑰匙＋應援值（不用再自己按領取）
+  let luckyJust = false;
+  if (wearing && e.lucky !== d) { e.lucky = d; store.addProgress(40, null, { title: '今日幸運色' }); luckyJust = true; }
+  if (luckyJust) setTimeout(() => toast(`穿對幸運色「${lucky.name}」！拿到 🔑＋40`), 300);
   const sent = dailySentence();
   const theme = weekTheme();
   const wk = weekSessions();
