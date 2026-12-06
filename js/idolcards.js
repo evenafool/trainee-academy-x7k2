@@ -8,7 +8,7 @@ export const IDOLS = [
   P('luna', '露娜', 'NOVA', '#6c4bd8'), P('hana', '哈娜', 'NOVA', '#f06595'), P('riri', '莉莉', 'NOVA', '#f59f00'),
   P('sena', '瑟娜', 'NOVA', '#4dabf7'), P('yuri', '柚莉', 'NOVA', '#20c997'),
   P('jun', '準', 'BLUEWAVE', '#364fc7'), P('taeo', '泰奧', 'BLUEWAVE', '#e8590c'), P('ray', '瑞', 'BLUEWAVE', '#1098ad'),
-  P('hero', '我', '練習生', '#ff5fa2'), P('mina', '敏雅', '練習生', '#b48cff'), P('seoyun', '瑞允', '練習生', '#ff8a3d'), P('leo', 'Leo', '練習生', '#3d8bff'),
+  P('hero', '我', '練習生', '#ff5fa2'), P('mina', '敏雅', '韓文老師', '#b48cff'), P('seoyun', '徐允', '練習生', '#ff8a3d'), P('leo', 'Leo', '練習生', '#3d8bff'),
 ];
 // 抽到卡時，偶像用韓文跟你說的一句話（念給你聽）
 export const IDOL_LINES = {

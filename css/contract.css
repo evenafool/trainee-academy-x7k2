@@ -1,0 +1,272 @@
+/* ───────── 第一次使用：簽下「出道之路魔法契約」（views.onboard）─────────
+   流程：夜空 → 敏雅老師遞來魔法信 → 點開信封 → 契約像卷軸一樣展開（魔法陣在後面轉）
+   → 選學程、魔法墨水（應援色）、簽藝名 → 羽毛筆寫出簽名、魔法陣亮起 → 蓋下星星印章 → 契約成立
+   契約紙用證書外框圖（assets/art/cert-frame.webp，1024×1536）當 border-image：
+   上 230、左右 110、下 300 不拉伸，所以緞帶和金色獎章的位置可以用 --pw 算出來 */
+.pact-scene {
+  --pw: min(430px, calc(100vw - 36px));
+  --gold: #ffe3a6;
+  --serif: "Noto Serif TC", "Source Han Serif TC", "PMingLiU", "MingLiU", serif;
+  position: relative; text-align: center; color: #fff;
+  overflow-x: hidden; overflow-x: clip; /* 魔法陣比紙大，手機上不要出現左右捲動 */
+  padding-bottom: 8px;
+}
+
+/* 改設定時上面的返回列（場景字是白色，返回列要換回深色字） */
+.pact-scene .backbar { color: var(--text); text-align: left; margin-bottom: 18px; }
+
+/* 夜空：固定在整個畫面後面，星星一閃一閃 */
+.pact-sky {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(90% 55% at 50% 105%, rgba(255, 205, 190, .55), transparent 70%),
+    radial-gradient(50% 35% at 88% 10%, rgba(255, 190, 225, .28), transparent 70%),
+    radial-gradient(45% 30% at 8% 30%, rgba(170, 150, 255, .25), transparent 70%),
+    linear-gradient(180deg, #221a3f 0%, #3c2b63 32%, #6c4b86 60%, #a77394 84%, #c98d9e 100%);
+}
+.pact-sky i {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); background: #fff4d6;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  animation: pactTwinkle 2.8s ease-in-out var(--d) infinite;
+}
+.pact-sky i:nth-child(3n) { background: #ffd6ea; }
+.pact-sky i:nth-child(4n) { background: #d9ccff; }
+
+/* ── 第一步：敏雅老師和魔法信 ── */
+.pact-intro > * { animation: pactRise .6s cubic-bezier(.2, .8, .3, 1) backwards; }
+.pact-intro > :nth-child(2) { animation-delay: .15s; }
+.pact-intro > :nth-child(3) { animation-delay: .3s; }
+.pact-welcome { display: grid; justify-items: center; gap: 2px; margin: 6px 0 0; }
+.pact-welcome small { font-size: 15px; font-weight: 900; letter-spacing: .4em; padding-left: .4em; color: var(--gold); text-shadow: 0 2px 10px rgba(255, 200, 150, .55); }
+.pact-welcome img { width: min(300px, 76vw); height: auto; filter: drop-shadow(0 0 16px rgba(255, 236, 205, .65)) drop-shadow(0 6px 10px rgba(30, 15, 55, .35)); animation: pactFloat 4.2s ease-in-out infinite; }
+
+.pact-host { display: flex; align-items: flex-end; justify-content: center; gap: 2px; margin: 4px auto 0; max-width: 400px; }
+.pact-host img { flex: none; width: 92px; height: 164px; object-fit: cover; object-position: 50% 0; filter: drop-shadow(0 6px 10px rgba(30, 15, 55, .4)); -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent); mask-image: linear-gradient(180deg, #000 80%, transparent); }
+.pact-bubble { position: relative; margin: 0 0 50px 10px; padding: 11px 16px; border-radius: 18px; background: #fffaf3; color: #5a4636; font-size: 15px; font-weight: 800; line-height: 1.55; text-align: left; box-shadow: 0 8px 18px rgba(30, 15, 55, .3); }
+.pact-bubble::before { content: ""; position: absolute; left: -9px; bottom: 16px; border: 9px solid transparent; border-left: 0; border-right-color: #fffaf3; }
+.pact-bubble b { display: block; color: var(--ink); font-size: 13px; font-weight: 900; }
+
+.pact-letter { position: relative; display: grid; justify-items: center; gap: 16px; margin: 2px auto 0; padding: 26px 22px 6px; border: 0; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pact-letter::before { /* 信封後面的光 */
+  content: ""; position: absolute; left: 50%; top: 92px; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 200, .55), rgba(255, 210, 230, .18) 45%, transparent 70%); animation: pactBreath 2.6s ease-in-out infinite; pointer-events: none;
+}
+.pact-env { position: relative; display: block; width: 230px; height: 150px; perspective: 700px; animation: pactFloat 3.2s ease-in-out infinite; filter: drop-shadow(0 12px 16px rgba(25, 10, 50, .45)); }
+.pact-env > i { position: absolute; display: block; }
+.pact-env-back { inset: 0; z-index: 0; border-radius: 10px; background: linear-gradient(160deg, #f3d3c4, #e2ad9f); }
+.pact-env-paper {
+  left: 16px; right: 16px; top: 10px; height: 122px; z-index: 1; border-radius: 6px;
+  background: repeating-linear-gradient(180deg, transparent 0 22px, rgba(201, 169, 107, .35) 22px 23px) 0 28px / 100% 70% no-repeat, linear-gradient(180deg, #fffdf8, #fff4e6);
+  box-shadow: 0 0 0 2px #f1dfc4 inset; transition: transform .75s cubic-bezier(.3, 1.3, .5, 1) .25s;
+}
+.pact-env-paper::before { /* 信紙上的小緞帶 */
+  content: ""; position: absolute; left: 50%; top: 8px; width: 64px; height: 12px; margin-left: -32px; border-radius: 3px; background: linear-gradient(90deg, #f2a7b6, #e98aa0);
+}
+.pact-env-front { inset: 0; z-index: 2; border-radius: 10px; background: linear-gradient(180deg, #fae3d8, #f0c6b6); clip-path: polygon(0 26%, 50% 64%, 100% 26%, 100% 100%, 0 100%); }
+.pact-env-flap { left: 0; right: 0; top: 0; height: 66%; z-index: 3; background: linear-gradient(180deg, #f7d5c6, #eab3a2); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; transition: transform .5s ease-in, z-index 0s linear .25s; }
+.pact-wax {
+  position: absolute; left: 50%; top: 66%; z-index: 4; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ink) 50%, #fff), var(--ink) 60%, color-mix(in srgb, var(--ink) 72%, #000));
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 60%, #000), 0 0 0 4px color-mix(in srgb, var(--ink) 28%, transparent), 0 0 18px rgba(255, 230, 190, .6);
+  transition: transform .4s ease, opacity .4s ease;
+}
+.pact-wax .ic { width: 30px; height: 30px; vertical-align: 0; }
+.pact-tap { display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; border-radius: 999px; background: rgba(255, 255, 255, .16); border: 1.5px solid rgba(255, 255, 255, .55); font-size: 15px; font-weight: 900; letter-spacing: .04em; animation: pactPulse 1.8s ease-in-out infinite; }
+.pact-tap .ic { width: 20px; height: 20px; vertical-align: 0; }
+.pact-letter:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 20px; }
+
+/* 打開信封：封蠟彈開 → 封口翻上去 → 信紙升起來 → 整段淡出 */
+.opening .pact-wax { transform: scale(1.6) rotate(20deg); opacity: 0; }
+.opening .pact-env-flap { transform: rotateX(180deg); z-index: 0; }
+.opening .pact-env-paper { transform: translateY(-86px); }
+.opening .pact-tap { opacity: 0; transition: opacity .2s; animation: none; }
+.opening .pact-letter::before { animation: pactBurst .9s ease-out forwards; }
+.opening .pact-intro { animation: pactFadeOut .3s ease .72s forwards; }
+
+/* ── 第二步：契約 ── */
+.pact-paper { margin: 0; padding-top: 8px; }
+.pact-wrap { position: relative; width: var(--pw); margin: 0 auto; }
+.pact-circle { position: absolute; left: 50%; top: 47%; width: calc(var(--pw) * 1.28); height: calc(var(--pw) * 1.28); transform: translate(-50%, -50%); pointer-events: none; overflow: visible; opacity: .5; transition: opacity .6s ease, filter .6s ease, transform .8s cubic-bezier(.2, .9, .3, 1); }
+.pact-circle circle, .pact-circle polygon { fill: none; stroke: var(--gold); }
+.pact-circle .cc1 { stroke-width: .9; }
+.pact-circle .cc2 { stroke-width: .5; stroke-dasharray: 2 3; }
+.pact-circle .cc3 { stroke-width: .7; stroke: color-mix(in srgb, var(--ink) 40%, var(--gold)); stroke-dasharray: 600; stroke-dashoffset: 0; }
+.pact-circle .cc4 { fill: var(--gold); stroke: none; }
+.cc-spin { transform-origin: 100px 100px; transform-box: view-box; animation: pactSpin 70s linear infinite; }
+
+.pact-sheet {
+  position: relative; z-index: 1; width: var(--pw); padding: 0 2px 4px; color: #5a4636;
+  border-style: solid; border-color: transparent;
+  border-width: calc(var(--pw) * .2246) calc(var(--pw) * .1074) calc(var(--pw) * .293) calc(var(--pw) * .1074);
+  border-image: url('../assets/art/cert-frame.webp') 230 110 300 110 fill stretch;
+  filter: drop-shadow(0 16px 26px rgba(25, 10, 50, .45));
+  transition: filter .6s ease;
+}
+/* 緞帶上的字：原圖緞帶中線在 y≈100，紙的內容從 y=230 開始 */
+.pact-ribbon { position: absolute; left: 0; right: 0; top: calc(var(--pw) * -.127 - .7em); margin: 0; line-height: 1.4; font-family: var(--serif); font-size: calc(var(--pw) * .047); font-weight: 900; letter-spacing: .32em; padding-left: .32em; color: #fff; text-shadow: 0 1px 0 #c46e80, 0 0 8px rgba(255, 255, 255, .55); white-space: nowrap; }
+.pact-logo { display: block; width: 64%; height: auto; margin: 0 auto; }
+.pact-oath {
+  margin: 4px 6px 10px; padding: 8px 0; font-family: var(--serif); font-size: clamp(14px, calc(var(--pw) * .039), 17px); font-weight: 900; line-height: 1.75; color: #6b4f3a;
+  background: linear-gradient(90deg, transparent, #d9b98a, transparent) top / 76% 1px no-repeat, linear-gradient(90deg, transparent, #d9b98a, transparent) bottom / 76% 1px no-repeat;
+}
+.pact-rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pact-rules li { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 7px 2px 6px; border-radius: 12px; background: rgba(255, 255, 255, .72); border: 1.5px solid #f0dfc8; font-size: 12px; font-weight: 800; line-height: 1.3; color: #7a5c44; }
+.pact-rules .ic { width: 26px; height: 26px; vertical-align: 0; }
+
+.pact-field { margin-top: 12px; }
+.pact-lbl { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 7px; font-size: 13px; font-weight: 900; letter-spacing: .05em; color: #a07b5c; }
+.pact-lbl::before, .pact-lbl::after { content: ""; flex: 1 1 0; max-width: 40px; height: 1px; background: linear-gradient(90deg, transparent, #d9b98a); }
+.pact-lbl::after { background: linear-gradient(270deg, transparent, #d9b98a); }
+.pact-lbl .accent-name { color: var(--ink); }
+.pact-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.pact-sheet .pact-pills .pill { align-items: center; justify-content: center; gap: 1px; padding: 8px 4px; border-radius: 14px; border: 2px solid #efdcc6; background: rgba(255, 252, 247, .92); box-shadow: 0 3px 0 #ead6bf; color: #5a4636; font-size: 15px; font-weight: 900; transition: transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease; }
+.pact-sheet .pact-pills .pill small { font-size: 11px; font-weight: 700; color: #a08c7a; }
+.pact-sheet .pact-pills .pill.on { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 15%, #fffaf3); box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 55%, #fff), 0 0 0 3px color-mix(in srgb, var(--ink) 20%, transparent); transform: translateY(-1px); }
+.pact-inks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 3px 0; }
+.pact-inks .swatch { width: 29px; height: 29px; padding: 0; border-radius: 50%; border: 2.5px solid #fff; background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .8) 0 12%, transparent 14%), var(--c); box-shadow: 0 2px 5px rgba(90, 60, 40, .25), 0 0 0 1.5px #ecd9c4; transition: transform .15s ease, box-shadow .15s ease; }
+.pact-inks .swatch.on { transform: scale(1.16); box-shadow: 0 0 0 2.5px var(--c), 0 4px 10px color-mix(in srgb, var(--c) 50%, transparent); }
+
+/* 簽名線：輸入框上面疊一層 SVG，簽約時字會像墨水一樣一筆一筆寫出來 */
+.pact-sign { display: block; margin-top: 14px; }
+.pact-line { position: relative; display: block; height: 54px; margin: 0 6px; border-bottom: 2px solid #c9a96b; border-radius: 12px 12px 0 0; background: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--ink) 9%, transparent)); transition: border-color .2s ease, box-shadow .2s ease; }
+.pact-line:focus-within { border-bottom-color: var(--ink); box-shadow: 0 8px 12px -10px var(--ink); }
+.pact-line input { width: 100%; height: 100%; padding: 8px 10px 0; border: 0; outline: 0; background: transparent; text-align: center; font-family: var(--serif); font-size: 24px; font-weight: 900; letter-spacing: .06em; color: var(--ink); }
+.pact-line input::placeholder { color: #cdb9a5; font-size: 16px; font-weight: 700; letter-spacing: .1em; }
+.pact-ink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pact-ink text { font-family: var(--serif); font-size: 30px; font-weight: 900; letter-spacing: 1.5px; fill: var(--ink); fill-opacity: 0; stroke: var(--ink); stroke-width: .9; stroke-linejoin: round; stroke-dasharray: 700; stroke-dashoffset: 700; opacity: 0; }
+.pact-quill { position: absolute; left: 10%; bottom: 8px; width: 15px; height: 50px; opacity: 0; pointer-events: none; transform-origin: 50% 100%; transform: rotate(30deg); }
+.pact-quill::before { content: ""; position: absolute; inset: 0 0 9px; border-radius: 100% 0 100% 0 / 100% 0 100% 0; background: linear-gradient(110deg, #fff 0 46%, #efe4ff 50%, color-mix(in srgb, var(--ink) 40%, #fff)); box-shadow: 0 0 10px rgba(255, 255, 255, .9); }
+.pact-quill::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 5px; height: 12px; margin-left: -2.5px; background: linear-gradient(#f0d58a, #b88a2e); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+
+/* 印章：疊在外框下方的金色獎章上（原圖中心 x=512、y≈1335，紙的內容在 y=1236 結束） */
+.pact-seal { position: absolute; left: calc(50% - var(--pw) * .095); bottom: calc(var(--pw) * -.192); width: calc(var(--pw) * .19); height: calc(var(--pw) * .19); pointer-events: none; }
+.pact-wave { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--ink); opacity: 0; }
+/* 簽名時，金色獎章外面轉出一圈小魔法陣 */
+.pact-seal::before { content: ""; position: absolute; inset: -34%; border-radius: 50%; border: 2px dashed color-mix(in srgb, var(--ink) 70%, #fff); box-shadow: 0 0 0 5px rgba(255, 227, 166, .35), 0 0 18px rgba(255, 227, 166, .9), inset 0 0 14px rgba(255, 227, 166, .7); opacity: 0; transform: scale(.4); }
+.pact-stamp {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; border-radius: 50%; color: #fff; opacity: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 86%, #fff) 0 57%, var(--ink) 59%);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .85), inset 0 0 0 5px var(--ink), 0 4px 10px rgba(80, 35, 35, .35);
+  transform: scale(2.4) rotate(-26deg);
+}
+.pact-stamp .ic { width: calc(var(--pw) * .085); height: calc(var(--pw) * .085); vertical-align: 0; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .2)); }
+.pact-stamp small { margin-top: 1px; font-size: max(9px, calc(var(--pw) * .024)); font-weight: 900; letter-spacing: .06em; line-height: 1.1; white-space: nowrap; }
+.pact-shine { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.pact-shine::before { content: ""; position: absolute; top: -10%; bottom: -10%; left: -60%; width: 38%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .7), transparent); transform: skewX(-18deg); opacity: 0; }
+
+.pact-go { position: relative; overflow: hidden; width: var(--pw); max-width: 100%; margin-top: 20px; font-size: 18px; letter-spacing: .06em; transition: opacity .3s ease, transform .3s ease; }
+.pact-go .ic { width: 22px; height: 22px; vertical-align: 0; }
+.pact-go::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent); transform: skewX(-18deg); animation: pactGoShine 2.8s ease-in-out 1.2s infinite; pointer-events: none; }
+
+/* 展開：契約像卷軸一樣由上往下攤開，魔法陣轉進來，內容一行一行浮出來 */
+.unfold .pact-sheet { transform-origin: 50% 0; animation: pactUnroll .9s cubic-bezier(.2, .9, .3, 1) backwards; }
+.unfold .pact-circle { animation: pactCircleIn 1.3s cubic-bezier(.2, .9, .3, 1) backwards; }
+.unfold .pact-sheet > * { animation: pactFadeIn .45s ease backwards; }
+.unfold .pact-sheet > .pact-logo, .unfold .pact-sheet > .pact-oath, .unfold .pact-sheet > .pact-rules, .unfold .pact-sheet > .pact-field, .unfold .pact-sheet > .pact-sign { animation-name: pactRise; }
+.unfold .pact-sheet > :nth-child(1) { animation-delay: .5s; }
+.unfold .pact-sheet > :nth-child(2) { animation-delay: .6s; }
+.unfold .pact-sheet > :nth-child(3) { animation-delay: .7s; }
+.unfold .pact-sheet > :nth-child(4) { animation-delay: .8s; }
+.unfold .pact-sheet > :nth-child(5) { animation-delay: .9s; }
+.unfold .pact-sheet > :nth-child(6) { animation-delay: 1s; }
+.unfold .pact-sheet > :nth-child(n+7) { animation-delay: 1.1s; }
+.unfold .pact-go { animation: pactRise .5s ease 1.2s backwards; }
+.is-edit .pact-wrap { animation: pactRise .45s cubic-bezier(.2, .8, .3, 1) backwards; }
+
+/* 簽名：魔法陣變亮、星形一筆畫出來，羽毛筆沿著簽名線寫字 */
+.signing .pact-go { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.signing .pact-circle { opacity: .95; filter: drop-shadow(0 0 4px var(--gold)); }
+.signing .pact-circle .cc3 { animation: pactDraw 1.6s ease-in-out; }
+.signing .pact-line input { color: transparent; }
+.signing .pact-ink text { opacity: 1; animation: pactWrite 1.5s ease-in-out forwards; }
+.signing .pact-quill { animation: pactQuill 1.5s ease-in-out forwards; }
+.signing .pact-seal::before { animation: pactRing 1.7s ease-out forwards; }
+.is-edit.signing .pact-ink text, .is-edit.signing .pact-quill { animation-duration: .7s; }
+.is-edit.signing .pact-circle .cc3, .is-edit.signing .pact-seal::before { animation-duration: .8s; }
+
+/* 蓋章：印章從上面「咚」一聲蓋下來，紙震一下，光圈擴散 */
+.stamped .pact-stamp { animation: pactStamp .44s cubic-bezier(.5, 0, .7, 1) forwards; }
+.stamped .pact-wave { animation: pactWave .7s ease-out .3s forwards; }
+.stamped .pact-sheet { animation: pactThump .32s ease .3s; }
+.stamped .pact-seal::before { animation: pactRingOut .6s ease-out .3s forwards; }
+
+/* 契約成立：整張發光、光澤掃過去、魔法陣放大 */
+.glow .pact-sheet { filter: drop-shadow(0 0 22px rgba(255, 227, 166, .95)) drop-shadow(0 16px 26px rgba(25, 10, 50, .45)); }
+/* 魔法陣浮到契約前面閃一下（手機上平常被紙擋住，這時候才看得到） */
+.glow .pact-circle { z-index: 3; opacity: .9; transform: translate(-50%, -50%) scale(1.1); filter: drop-shadow(0 0 6px var(--gold)); }
+.glow .pact-circle circle, .glow .pact-circle polygon { stroke: color-mix(in srgb, var(--ink) 50%, #e9b949); }
+.glow .pact-circle .cc4 { fill: color-mix(in srgb, var(--ink) 50%, #e9b949); }
+.glow .pact-shine::before { animation: pactSweep 1.1s ease-in-out .1s; }
+
+/* ── 第三步：契約成立 ── */
+.pact-done { padding-top: 8px; }
+.pact-kicker { margin: 6px 0 0; font-size: 12px; font-weight: 900; letter-spacing: .42em; padding-left: .42em; color: var(--gold); }
+.pact-done-t { margin: 0 0 16px; font-family: var(--serif); font-size: 40px; font-weight: 900; letter-spacing: .12em; padding-left: .12em; color: #fff; text-shadow: 0 0 18px rgba(255, 227, 166, .9), 0 3px 0 color-mix(in srgb, var(--ink) 70%, #000); }
+.pact-id {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; width: min(360px, 100%); margin: 0 auto; padding: 16px 18px; border-radius: 20px; text-align: left; color: #5a4636;
+  background: linear-gradient(135deg, #fffaf3 0%, color-mix(in srgb, var(--ink) 16%, #fffaf3) 60%, #fff3dc 100%);
+  border: 3px solid #fff; box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 55%, #e9c46a), 0 14px 28px rgba(25, 10, 50, .45);
+}
+.pact-id::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -50%; width: 35%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75), transparent); transform: skewX(-18deg); animation: pactGoShine 3.2s ease-in-out .8s infinite; pointer-events: none; }
+.pact-id-star { flex: none; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, color-mix(in srgb, var(--ink) 38%, #fff)); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink); }
+.pact-id-star .ic { width: 38px; height: 38px; vertical-align: 0; }
+.pact-id-t { display: grid; gap: 2px; min-width: 0; }
+.pact-id-t small { font-size: 12px; font-weight: 800; letter-spacing: .08em; color: #a08c7a; }
+.pact-id-t b { font-family: var(--serif); font-size: 26px; font-weight: 900; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
+.pact-id-t em { font-style: normal; font-size: 13px; font-weight: 800; color: #7a5c44; }
+.pact-host.is-done { margin-top: 18px; }
+.pact-host.is-done .pact-bubble b { font-size: 18px; }
+#pactStart { width: var(--pw); max-width: 100%; margin-top: 2px; font-size: 18px; }
+#pactStart .ic { width: 22px; height: 22px; vertical-align: 0; }
+.pact-share { width: var(--pw); max-width: 100%; margin-top: 12px; font-size: 16px; }
+.pact-share .ic { width: 20px; height: 20px; vertical-align: 0; }
+.done .pact-done > * { animation: pactRise .6s cubic-bezier(.2, .8, .3, 1) backwards; }
+.done .pact-done > .pact-done-t { animation: pactPop .7s cubic-bezier(.3, 1.6, .5, 1) .1s backwards; }
+.done .pact-done > .pact-id { animation: pactCardIn .8s cubic-bezier(.2, 1.3, .4, 1) .35s backwards; }
+.done .pact-done > .pact-host { animation-delay: .7s; }
+.done .pact-done > #pactStart { animation-delay: 1s; }
+.done .pact-done > #pactShare { animation-delay: 1.15s; }
+
+/* 夜空上的版權字放在半透明底上，任何位置都看得清楚 */
+.pact-scene .copyright { display: table; margin: 26px auto 0; padding: 8px 16px; border-radius: 14px; background: rgba(34, 26, 63, .38); color: rgba(255, 246, 238, .85); }
+.pact-scene .copyright a { color: #fff; }
+
+@keyframes pactTwinkle { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes pactFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes pactBreath { 0%, 100% { opacity: .65; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.05); } }
+@keyframes pactPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, .35); } 50% { transform: scale(1.04); box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); } }
+@keyframes pactBurst { 0% { opacity: 1; transform: scale(1); } 60% { opacity: 1; transform: scale(1.9); } 100% { opacity: 0; transform: scale(2.4); } }
+@keyframes pactFadeOut { to { opacity: 0; transform: scale(.96); } }
+@keyframes pactFadeIn { from { opacity: 0; } }
+@keyframes pactRise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pactPop { 0% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes pactCardIn { 0% { opacity: 0; transform: perspective(600px) rotateY(-70deg) scale(.8); } 100% { opacity: 1; transform: none; } }
+@keyframes pactSpin { to { transform: rotate(360deg); } }
+@keyframes pactUnroll { 0% { opacity: 0; transform: translateY(-24px) scaleY(.06) scaleX(.92); } 35% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes pactCircleIn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.55) rotate(-90deg); } 100% { opacity: .5; transform: translate(-50%, -50%) scale(1) rotate(0); } }
+@keyframes pactDraw { from { stroke-dashoffset: 600; } }
+@keyframes pactWrite { 0% { stroke-dashoffset: 700; fill-opacity: 0; } 72% { stroke-dashoffset: 0; fill-opacity: 0; } 100% { stroke-dashoffset: 0; fill-opacity: 1; } }
+@keyframes pactQuill {
+  0% { opacity: 0; left: 10%; transform: rotate(30deg) translateY(-8px); }
+  8% { opacity: 1; }
+  20% { transform: rotate(24deg) translateY(2px); }
+  35% { transform: rotate(36deg) translateY(-4px); }
+  50% { transform: rotate(24deg) translateY(2px); }
+  65% { transform: rotate(36deg) translateY(-4px); }
+  80% { transform: rotate(26deg) translateY(1px); }
+  92% { opacity: 1; }
+  100% { opacity: 0; left: 86%; transform: rotate(30deg) translateY(-12px); }
+}
+@keyframes pactStamp { 0% { opacity: 0; transform: scale(2.4) rotate(-26deg); } 70% { opacity: 1; transform: scale(.9) rotate(-6deg); } 85% { transform: scale(1.04) rotate(-9deg); } 100% { opacity: 1; transform: scale(1) rotate(-8deg); } }
+@keyframes pactRing { 0% { opacity: 0; transform: scale(.4) rotate(0); } 30% { opacity: 1; transform: scale(1) rotate(80deg); } 100% { opacity: .95; transform: scale(1) rotate(300deg); } }
+@keyframes pactRingOut { from { opacity: .95; transform: scale(1) rotate(300deg); } to { opacity: 0; transform: scale(1.7) rotate(380deg); } }
+@keyframes pactWave { 0% { opacity: .9; transform: scale(.8); } 100% { opacity: 0; transform: scale(2.4); } }
+@keyframes pactThump { 0%, 100% { transform: none; } 35% { transform: translateY(3px) scale(.994); } 70% { transform: translateY(-1px); } }
+@keyframes pactSweep { 0% { left: -60%; opacity: 1; } 100% { left: 130%; opacity: 1; } }
+@keyframes pactGoShine { 0% { left: -40%; } 45%, 100% { left: 130%; } }
+
+/* 系統設定「減少動態效果」：不播動畫，直接顯示每個步驟的結果 */
+@media (prefers-reduced-motion: reduce) {
+  .pact-scene *, .pact-scene *::before, .pact-scene *::after { animation-duration: .001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+  .pact-sky i { opacity: .8; }
+}

@@ -11,7 +11,7 @@ const W = (emoji, zh, en, ko, kr, note, scenes) => ({ emoji, zh, en, ko, kr, not
 export const CHAPTERS2 = [
   { id: 5, title: '練習生報到', emoji: '🏠', bg: 'room', desc: '搬進練習生宿舍，遇見實力超強的徐允' },
   { id: 6, title: '地獄訓練', emoji: '💪', bg: 'practice', desc: '早起、練舞、吃飽、受傷也要學會休息' },
-  { id: 7, title: '回家・台灣篇', emoji: '🏮', bg: 'street', desc: '中秋放假，帶徐允和 Leo 認識台灣' },
+  { id: 7, title: '回家・台灣篇', emoji: '🏮', bg: 'street', desc: '中秋放假回台南：帶徐允認識台灣，Leo 也回家看爸媽' },
   { id: 8, title: '月末評價', emoji: '🏆', bg: 'stage', desc: '對手變隊友，一起挑戰第一次月末評價' },
   { id: 9, title: '首爾生活', emoji: '🚇', bg: 'street', desc: '地鐵、雨天、便利商店，一個人也能生活' },
   { id: 10, title: '出道舞台', emoji: '🌟', bg: 'stage', desc: '奶茶色的出道服，夢想終於實現' },
@@ -80,7 +80,7 @@ export const WORDS2 = {
     S('mina', 'How many people are in your family?', '가족이 몇 명이에요?', 'Gajogi myeot myeongieyo?', '你家有幾個人？', 'cafe')]),
   mom: W('👩', '媽媽', 'mom', '엄마', 'eomma', '엄마 跟中文「媽媽」聽起來很像！爸爸是 아빠', [
     S('me', 'Mom, I miss you!', '엄마, 보고 싶어요!', 'Eomma, bogo sipeoyo!', '媽媽，我好想你！', 'room'),
-    S('leo', 'My mom is in America.', '우리 엄마는 미국에 있어요.', 'Uri eommaneun miguge isseoyo.', '我媽媽在美國。', 'room')]),
+    S('leo', 'My mom is in Taiwan.', '우리 엄마는 대만에 있어요.', 'Uri eommaneun daemane isseoyo.', '我媽媽在台灣。', 'room')]),
   miss: W('🥺', '想念', 'I miss you', '보고 싶어요', 'bogo sipeoyo', '直譯是「想看見你」，韓國人說想念都這樣說', [
     S('mina', 'I miss you too.', '저도 보고 싶어요.', 'Jeodo bogo sipeoyo.', '我也想你。', 'room'),
     S('me', 'I miss Taiwan.', '대만이 보고 싶어요.', 'Daemani bogo sipeoyo.', '我想念台灣。', 'night')]),
@@ -273,7 +273,7 @@ export const LEVELS2 = [
     dialogue: [L('mina', 'Your debut clothes are here!', '데뷔 옷이 나왔어요!', 'Debwi osi nawasseoyo!', '你們的出道服裝做好了！'),
       L('me', 'Wow! What a pretty color!', '와! 색깔이 정말 예뻐요!', 'Wa! Saekkari jeongmal yeppeoyo!', '哇！顏色好漂亮！'),
       L('mina', 'Milk tea and white, your favorite colors!', '밀크티색이랑 흰색, 네가 좋아하는 색!', 'Milkeutisaegirang huinsaek, nega joahaneun saek!', '奶茶色和白色，你最喜歡的顏色！'),
-      L('me', 'I love it! Thank you, Mina!', '너무 좋아요! 고마워요, 민아 씨!', 'Neomu joayo! Gomawoyo, Mina ssi!', '我好喜歡！謝謝敏雅！')] },
+      L('me', 'I love it! Thank you, Mina!', '너무 좋아요! 고마워요, 민아 쌤!', 'Neomu joayo! Gomawoyo, Mina ssaem!', '我好喜歡！謝謝敏雅老師！')] },
   { id: 'd29', ch: 10, title: '彩排好緊張', words: ['nervous', 'smile', 'believe'], bg: 'stage', with: 'seoyun',
     dialogue: [L('me', "I'm so nervous. My hands are shaking.", '너무 떨려요. 손이 떨려요.', 'Neomu tteollyeoyo. Soni tteollyeoyo.', '我好緊張，手在發抖。'),
       L('seoyun', 'Look at me. Smile!', '나 봐요. 웃어요!', 'Na bwayo. Useoyo!', '看著我，笑一個！'),
@@ -325,13 +325,13 @@ export const STORIES2 = {
     fact: '韓國的中秋節叫「추석（秋夕）」，是全家團圓的大節日，會連放好幾天假。台灣的中秋節則是烤肉、吃月餅和柚子！' },
   d20: { kind: '都市傳說・台灣歷史', title: '安平劍獅的傳說',
     panels: [P('street', [['seoyun', 'shock'], ['me', 'happy']], [['seoyun', '사자가 칼을 물고 있어!', '獅子咬著一把劍！', { shout: true, w: 'lion', hl: '사자' }]], { cap: '放假帶徐允回台南，走進安平老街' }),
-      P('street', [['kong', 'happy'], ['seoyun', 'think']], [['kong', '옛날 군인들이 사자 방패와 칼을 문에 걸었어요.', '傳說以前駐守安平的士兵，回家後把畫著獅頭的盾牌和刀掛在門口，大家就說這戶人家有「劍獅」守護。'], ['seoyun', '와, 오래된 이야기네요.', '哇，好古老的故事。', { w: 'old', hl: '오래된' }]], { cap: '剛好遇到回老家的孔老師' }),
+      P('street', [['kong', 'happy'], ['seoyun', 'think']], [['kong', '옛날 군인들이 사자 방패와 칼을 문에 걸었어요.', '傳說以前駐守安平的士兵，回家後把畫著獅頭的盾牌和刀掛在門口，大家就說這戶人家有「劍獅」守護。'], ['seoyun', '와, 오래된 이야기네요.', '哇，好古老的故事。', { w: 'old', hl: '오래된' }]], { cap: '剛好遇到回安平老家過節的孔老師' }),
       P('street', [['seoyun', 'love'], ['me', 'happy']], [['seoyun', '대만 역사 재미있어요! 나도 칼 사자 갖고 싶어!', '台灣歷史好有趣！我也想要一隻劍獅！', { w: 'history', hl: '역사' }], ['me', '같이 사러 가요!', '一起去買吧！']])],
     fact: '台南安平的「劍獅」常畫在門楣和牆上，獅子嘴裡咬著劍，用來避邪、保平安。它的由來有好幾種說法，最有名的就是士兵把獅頭盾牌和刀掛在家門口。現在劍獅已經是安平最有代表性的文化！' },
   d21: { kind: '台灣篇', title: '臭豆腐挑戰',
     panels: [P('night', [['me', 'happy']], [['me', '여기가 대만 야시장이에요!', '這裡就是台灣夜市！', { w: 'market', hl: '시장' }]], { cap: '晚上帶 Leo 和徐允逛夜市' }),
-      P('burst', [['leo', 'shock']], [['leo', '이게 무슨 냄새예요?!', '那是什麼味道？！', { shout: true }]]),
-      P('night', [['leo', 'happy'], ['me', 'happy']], [['leo', '매워요! 그런데 맛있어요!', '辣辣的，但好好吃！', { w: 'spicy', hl: '매워요' }], ['me', '이건 달아요. 먹어 봐요!', '這個是甜的，吃吃看！', { w: 'sweet', hl: '달아요' }]])],
+      P('burst', [['leo', 'shock']], [['leo', '역시 냄새가 세요!', '味道果然好重！', { shout: true }]]),
+      P('night', [['leo', 'happy'], ['me', 'happy']], [['leo', '매워요! 그런데 맛있어요!', '辣辣的，但好好吃！', { w: 'spicy', hl: '매워요' }], ['me', '이건 달아요. 먹어 봐요!', '這個是甜的，吃吃看！', { w: 'sweet', hl: '달아요' }]], { cap: '在台南住了好幾年都不敢吃的 Leo，今天終於咬下第一口——' })],
     fact: '台灣夜市是外國觀光客最愛的景點之一。臭豆腐的韓文叫「취두부」，珍珠奶茶叫「버블티」，台灣雞排在韓國則常被叫做「지파이」！' },
   d22: { kind: '練習生篇', title: '對手變隊友？',
     panels: [P('practice', [['coach', 'cool']], [['coach', '월말 평가는 팀으로 해요.', '月末評價要分隊比賽。', { w: 'team', hl: '팀' }]], { cap: '練習室貼出月末評價公告' }),
@@ -364,20 +364,20 @@ export const STORIES2 = {
       P('room', [['seoyun', 'happy'], ['me', 'happy']], [['me', '서윤 씨 과자예요!', '這是給徐允的零食！', { w: 'snack', hl: '과자' }], ['seoyun', '…고마워.', '…謝謝。']])],
     fact: '韓國便利商店常有「1+1（원 플러스 원）」買一送一。香蕉口味牛奶「바나나맛 우유」是很多人到韓國必喝的飲料！' },
   d28: { kind: '出道篇', title: '奶茶色的出道服',
-    panels: [P('stage', [['mina', 'happy']], [['mina', '짜잔! 데뷔 옷!', '噹噹！出道服裝！', { shout: true, w: 'clothes', hl: '옷' }]], { cap: '出道前一週，敏雅帶來一個大箱子' }),
+    panels: [P('stage', [['mina', 'happy']], [['mina', '짜잔! 데뷔 옷!', '噹噹！出道服裝！', { shout: true, w: 'clothes', hl: '옷' }], ['mina', '그리고 오늘부터 매니저예요!', '還有，從今天起我是你們的經紀人！'], ['mina', '한국어 수업도 계속해요!', '韓文課也照常上喔！']], { cap: '出道前一週，敏雅帶來一個大箱子' }),
       P('stage', [['me', 'love']], [['me', '밀크티 색깔… 내가 제일 좋아하는 색!', '奶茶色…我最喜歡的顏色！', { w: 'color', hl: '색깔' }]]),
       P('stage', [['seoyun', 'smile'], ['me', 'happy']], [['seoyun', '예뻐. 잘 어울려.', '好漂亮，很適合你。', { w: 'pretty', hl: '예뻐' }], ['me', '너도!', '你也是！']])],
     fact: '韓團出道時，造型師會為每位成員設計服裝和代表色。很多團的應援色，就是從出道時的顏色來的喔！' },
   d29: { kind: '出道篇', title: '出道前夜',
     panels: [P('stage', [['me', 'cry']], [['me', '떨려…', '好緊張…', { think: true, w: 'nervous', hl: '떨려' }]], { cap: '出道舞台彩排，台下一個人都沒有' }),
       P('stage', [['seoyun', 'gentle'], ['me', 'cry']], [['seoyun', '웃어. 무대는 즐기는 거야.', '笑一個。舞台是要享受的。', { w: 'smile', hl: '웃어' }]]),
-      P('night', [['leo', 'happy'], ['mina', 'happy']], [['leo', '우리 모두 믿어요!', '我們相信你！', { shout: true, w: 'believe', hl: '믿어요' }], ['mina', '믿어요! 내일 꼭 보러 갈게요!', '我相信你！明天一定去看你！', { w: 'believe', hl: '믿어요' }]])],
+      P('night', [['leo', 'happy'], ['mina', 'happy']], [['leo', '우리 모두 믿어요!', '我們相信你！', { shout: true, w: 'believe', hl: '믿어요' }], ['mina', '믿어요! 바로 옆에 있을게요!', '我相信你！我會一直在你身邊！', { w: 'believe', hl: '믿어요' }]])],
     fact: '就算是大明星，上台前也會緊張。深呼吸、對著鏡子微笑、想著支持你的人，都是偶像們常用的放鬆方法。' },
   d30: { kind: '出道篇・精彩', title: '出道舞台',
     panels: [P('stage', [['me', 'cool'], ['seoyun', 'cool']], [['me', '안녕하세요! 저희는…', '大家好！我們是…', { shout: true }]], { cap: '出道舞台，燈光亮起' }),
-      P('stage', [['mina', 'cry'], ['leo', 'happy']], [['mina', '우리 애가 데뷔했어…! 팬들이 다 울어요!', '我們家的孩子出道了…！粉絲們都哭了！', { w: 'fan', hl: '팬' }], ['leo', '해냈어요!', '她做到了！', { shout: true }]], { cap: '台下的應援棒，變成一片奶茶色的海' }),
+      P('stage', [['mina', 'cry'], ['leo', 'happy']], [['mina', '우리 애가 데뷔했어…! 팬들이 다 울어요!', '我們家的孩子出道了…！粉絲們都哭了！', { w: 'fan', hl: '팬' }], ['leo', '해냈어요!', '她做到了！', { shout: true }], ['leo', '저도 꼭 데뷔할 거예요!', '我也一定要出道！']], { cap: '台下的應援棒，變成一片奶茶色的海' }),
       P('burst', [['me', 'love'], ['seoyun', 'love']], [['me', '꿈이 이루어졌어요!', '夢想實現了！', { shout: true, w: 'dream', hl: '꿈' }], ['me', '너무 행복해요!', '好幸福！', { w: 'happy', hl: '행복해요' }]])],
-    fact: '韓團的出道舞台通常在音樂節目上，第一次表演叫「데뷔 무대」。出道不是終點，而是成為偶像的第一天！' },
+    fact: '「데뷔（出道）」當天，韓團常會先辦一場「쇼케이스（發表會）」，在粉絲面前第一次表演出道曲，接著才登上音樂節目打歌。出道不是終點，而是成為偶像的第一天！' },
 };
 
 export const TEASERS2 = {
@@ -389,8 +389,8 @@ export const TEASERS2 = {
   d17: '轉圈的時候，你的腳踝突然一陣劇痛…',
   d18: '中秋節快到了，你看著窗外的月亮，突然好想家…',
   b6: '第七章：放假回台灣！你要帶徐允和 Leo 看看你的家鄉。',
-  d19: '回到台南，徐允看到門上咬著劍的獅子，嚇了一跳…',
-  d20: '晚上去夜市，Leo 聞到一股「神祕的味道」…',
+  d19: '徐允的爸媽在國外工作，中秋連假她本來要一個人留在宿舍…你決定帶她一起回台南！',
+  d20: '晚上 Leo 也來會合，一起去逛夜市。在台南住了好幾年，他卻一直不敢吃臭豆腐…',
   d21: '回到首爾，練習室貼出一張公告：「月末評價，分隊進行」。',
   b7: '第八章：月末評價！對手徐允，竟然主動來找你…',
   d22: '評價前一晚，徐允一個人坐在練習室角落，眼眶紅紅的…',
@@ -399,7 +399,7 @@ export const TEASERS2 = {
   b8: '第九章：一個人在首爾生活！地鐵、雨天、便利商店，你應付得來嗎？',
   d25: '回宿舍的路上下起大雨，你沒帶傘…',
   d26: '樓下的便利商店，今天好像有特別的活動…',
-  d27: '公司突然通知：「下個月，你們出道。」',
+  d27: '轉眼練了快一年。某天，公司突然通知：「下個月，你們出道。」',
   b9: '第十章：出道倒數！敏雅帶來一個神祕的大箱子…',
   d28: '出道舞台彩排，你的手一直在發抖…',
   d29: '明天，就是出道的日子。',
@@ -408,7 +408,7 @@ export const TEASERS2 = {
 };
 
 export const INTROS2 = {
-  d13: '來到首爾宿舍！走廊另一頭竟然是 Leo——他也偷偷報名了試鏡，跟你成了同期練習生；敏雅也回到首爾，在公司當練習生的韓文小老師。放好行李，新室友徐允走了過來。先自我介紹吧！',
+  d13: '來到首爾宿舍！門口有個穿藍色帽 T 的男生在揮手——竟然是 Leo！原來他偷偷寄了跳舞影片報名男生組，怕考不上才沒說，現在是同期練習生；結束交換學期的敏雅，則在公司當練習生的韓文老師。放好行李，新室友徐允走了過來。先自我介紹吧！',
   d14: '舞蹈課上，姜教練一直盯著鏡子裡的你。',
   d15: '午夜的走廊，你和 Leo 聽到練習室傳來聲音…',
   d16: '鬧鐘響了第三次，徐允直接拉開你的棉被。',
@@ -425,7 +425,7 @@ export const INTROS2 = {
   d27: '便利商店門口貼著大大的「1+1」。',
   d28: '敏雅打開大箱子，裡面是閃閃發亮的出道服。',
   d29: '彩排結束，徐允走到發抖的你身邊。',
-  d30: '表演結束，後台出現一個熟悉的身影。',
+  d30: '表演結束，後台出現一個熟悉的身影——她是敏雅當練習生時的同期，也是你的本命！',
 };
 
 export const KEEPSAKES2 = {

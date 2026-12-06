@@ -172,41 +172,161 @@ views.game = (arg = 'match') => (arg.startsWith('speed') ? renderSpeed : renderM
 // 版權標示（我的、歡迎頁、首頁底部）
 const COPYRIGHT = `<p class="copyright">© ${new Date().getFullYear()} 蟻葷腹人<br>IG：<a href="https://www.instagram.com/even.a.fool/" target="_blank" rel="noopener">@even.a.fool</a>・Threads：<a href="https://www.threads.net/@even.a.fool" target="_blank" rel="noopener">@even.a.fool</a><br>Email：<a href="mailto:evenafool@gmail.com">evenafool@gmail.com</a><br>Powered by Generative AI</p>`;
 
+// ───────── 第一次使用：簽下「出道之路魔法契約」──────────
+// 流程：敏雅老師遞來魔法信 → 點開信封、契約展開 → 選學程、魔法墨水（應援色）、簽藝名
+// → 墨水一筆一筆寫出簽名、魔法陣亮起、蓋下星星印章 → 契約成立。改設定時（已經有藝名）直接顯示契約，蓋章後回「我的」
+const MAGIC_CIRCLE = `<svg class="pact-circle" viewBox="0 0 200 200" aria-hidden="true"><g class="cc-spin">
+  <circle cx="100" cy="100" r="96" class="cc1"/><circle cx="100" cy="100" r="88" class="cc2"/>
+  <polygon points="100,22 118,76 175,76 129,109 146,163 100,130 54,163 71,109 25,76 82,76" class="cc3"/>
+  <circle cx="100" cy="100" r="50" class="cc2"/>
+  ${Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return `<circle cx="${(100 + Math.cos(a) * 92).toFixed(1)}" cy="${(100 + Math.sin(a) * 92).toFixed(1)}" r="${i % 3 ? 1.6 : 3}" class="cc4"/>`; }).join('')}
+</g></svg>`;
+// 星星平均撒在夜空上（Halton 數列：不會排成一直線，也不會擠在一起）
+const halton = (i, b) => { let f = 1, r = 0; for (let n = i + 1; n > 0; n = Math.floor(n / b)) { f /= b; r += f * (n % b); } return r; };
 views.onboard = () => {
   const p = store.get().profile || {};
+  const first = !p.name;
   const draft = { name: p.name || '', stage: p.stage || 'jh', accent: p.accent || 'pink' };
+  const accentOf = (id) => ACCENTS.find((a) => a.id === id) || ACCENTS[0];
+  const calm = reducedMotion();
   $app.innerHTML = `
-    <form class="onboard" id="obForm">
-      <h1 class="welcome-logo"><small>歡迎來到</small><img src="assets/art/logo.webp" alt="練習生學院"></h1>
-      <p class="muted">國文・英文・韓文，用追星的熱情來讀書</p>
-      <label class="field"><span>你的藝名</span>
-        <input id="ob-name" maxlength="12" placeholder="例如：小熊、Mina" value="${esc(draft.name)}"></label>
-      <div class="field"><span>你的學程</span>
-        <div class="pills" id="ob-stage">${STAGES.map((st) => `<button type="button" class="pill ${st.id === draft.stage ? 'on' : ''}" data-v="${st.id}" aria-pressed="${st.id === draft.stage}">${st.name}<small>${st.exam}</small></button>`).join('')}</div></div>
-      <div class="field"><span>選你的應援色　<b class="accent-name" id="accentName">${esc(ACCENTS.find((a) => a.id === draft.accent)?.name || '')}</b></span>
-        <div class="swatches" id="ob-accent">${ACCENTS.map((a) => `<button type="button" class="swatch ${a.id === draft.accent ? 'on' : ''}" data-v="${a.id}" style="--c:${a.color}" title="${a.name}" aria-label="${a.name}" aria-pressed="${a.id === draft.accent}"></button>`).join('')}</div></div>
-      <button type="submit" class="btn primary big" id="ob-go">${p.name ? '儲存設定' : '開始我的出道之路 ' + ic('star')}</button>
+    <div class="pact-scene ${first ? 'is-first' : 'is-edit'}" id="pactScene" style="--ink:${accentOf(draft.accent).color}">
+      <div class="pact-sky" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<i style="--x:${(halton(i, 2) * 100).toFixed(1)}%;--y:${(halton(i, 3) * 100).toFixed(1)}%;--d:${((i * 7) % 10) * 0.3}s;--s:${6 + (i % 4) * 3}px"></i>`).join('')}</div>
+      ${first ? '' : backBar('#/me', '改藝名・學程・應援色', ic('me'))}
+      ${first ? `<section class="pact-intro" id="pactIntro">
+        <h1 class="pact-welcome"><small>歡迎來到</small><img src="assets/art/logo.webp" alt="練習生學院"></h1>
+        <div class="pact-host"><img src="assets/art/sprite-mina.webp" alt="敏雅老師"><p class="pact-bubble"><b>敏雅老師</b>有一封寫給你的魔法信！</p></div>
+        <button type="button" class="pact-letter" id="pactLetter" aria-label="打開魔法信">
+          <span class="pact-env" aria-hidden="true"><i class="pact-env-back"></i><i class="pact-env-paper"></i><i class="pact-env-front"></i><i class="pact-env-flap"></i><span class="pact-wax">${ic('star')}</span></span>
+          <span class="pact-tap">${ic('heart')}點一下，打開魔法信</span>
+        </button>
+      </section>` : ''}
+      <form class="pact-paper" id="obForm" ${first ? 'hidden' : ''}>
+        <div class="pact-wrap">${MAGIC_CIRCLE}
+        <div class="pact-sheet">
+          <p class="pact-ribbon">魔法契約</p>
+          <img class="pact-logo" src="assets/art/logo.webp" alt="練習生學院">
+          <p class="pact-oath">我願意用追星的熱情來讀書，<br>每天朝出道前進一點點。</p>
+          <ul class="pact-rules">
+            <li>${ic('book')}<span>每天 3 個字</span></li>
+            <li>${ic('heart')}<span>睡飽吃飽</span></li>
+            <li>${ic('star')}<span>失誤再試一次</span></li>
+          </ul>
+          <div class="pact-field"><span class="pact-lbl">我的學程</span>
+            <div class="pact-pills" id="ob-stage">${STAGES.map((st) => `<button type="button" class="pill ${st.id === draft.stage ? 'on' : ''}" data-v="${st.id}" aria-pressed="${st.id === draft.stage}">${st.name}<small>${st.exam}</small></button>`).join('')}</div></div>
+          <div class="pact-field"><span class="pact-lbl">魔法墨水（應援色）<b class="accent-name" id="accentName">${esc(accentOf(draft.accent).name)}</b></span>
+            <div class="pact-inks" id="ob-accent">${ACCENTS.map((a) => `<button type="button" class="swatch ${a.id === draft.accent ? 'on' : ''}" data-v="${a.id}" style="--c:${a.color}" title="${a.name}" aria-label="${a.name}" aria-pressed="${a.id === draft.accent}"></button>`).join('')}</div></div>
+          <label class="pact-sign"><span class="pact-lbl">簽名（你的藝名）</span>
+            <span class="pact-line"><input id="ob-name" maxlength="12" autocomplete="off" placeholder="在這裡簽下藝名" value="${esc(draft.name)}">
+              <svg class="pact-ink" viewBox="0 0 300 56" aria-hidden="true"><text x="150" y="40" text-anchor="middle"></text></svg><i class="pact-quill" aria-hidden="true"></i></span></label>
+          <div class="pact-seal" aria-hidden="true"><i class="pact-wave"></i><span class="pact-stamp">${ic('star')}<small>契約成立</small></span></div>
+        </div>
+        <i class="pact-shine" aria-hidden="true"></i></div>
+        <button type="submit" class="btn primary big pact-go" id="ob-go">${first ? `${ic('star')}簽下魔法契約` : '重新簽名・儲存'}</button>
+      </form>
+      ${first ? `<section class="pact-done" id="pactDone" hidden>
+        <p class="pact-kicker">CONTRACT COMPLETE</p>
+        <h2 class="pact-done-t">契約成立！</h2>
+        <div class="pact-id"><span class="pact-id-star">${ic('star')}</span><span class="pact-id-t"><small>練習生學院・練習生</small><b id="pactDoneName"></b><em id="pactDoneStage"></em></span></div>
+        <div class="pact-host is-done"><img src="assets/art/sprite-mina.webp" alt="敏雅老師"><p class="pact-bubble"><b lang="ko">환영해요!</b>歡迎你！從今天起，我們一起朝出道前進吧！</p></div>
+        <button type="button" class="btn primary big" id="pactStart">${ic('star')}開始我的出道之路</button>
+        <button type="button" class="btn big pact-share" id="pactShare">${ic('heart')}把契約分享給朋友</button>
+      </section>` : ''}
       ${COPYRIGHT}
-    </form>`;
+    </div>`;
+  const scene = $app.querySelector('#pactScene');
+  const form = $app.querySelector('#obForm');
   const bindPills = (id, k) => $app.querySelectorAll(`#${id} button`).forEach((b) => b.onclick = () => {
     draft[k] = b.dataset.v;
     $app.querySelectorAll(`#${id} button`).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    sfx('tap');
     if (k === 'accent') {
-      const a = ACCENTS.find((x) => x.id === b.dataset.v);
+      const a = accentOf(b.dataset.v);
       document.documentElement.style.setProperty('--accent', a.color);
+      scene.style.setProperty('--ink', a.color);
       $app.querySelector('#accentName').textContent = a.name;
+      const r = b.getBoundingClientRect();
+      sparkleAt(r.left + r.width / 2, r.top + r.height / 2, 8);
     }
   });
   bindPills('ob-stage', 'stage');
   bindPills('ob-accent', 'accent');
-  // 用表單送出：在藝名欄按 Enter 也可以直接開始
-  $app.querySelector('#obForm').onsubmit = (e) => {
+  const later = (ms) => new Promise((ok) => setTimeout(ok, calm ? 0 : ms));
+  // 第一步：打開魔法信
+  if (first) {
+    const letter = $app.querySelector('#pactLetter');
+    letter.onclick = async () => {
+      if (scene.classList.contains('opening')) return;
+      scene.classList.add('opening');
+      sfx('tap');
+      const r = letter.getBoundingClientRect();
+      sparkleAt(r.left + r.width / 2, r.top + r.height / 3, 16);
+      await later(1000);
+      $app.querySelector('#pactIntro').hidden = true;
+      form.hidden = false;
+      scene.classList.add('unfold');
+      sfx('soft');
+      window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    };
+  }
+  // 魔法羽毛筆沿著簽名線跑，一路掉小星星
+  const trail = (ms) => {
+    if (calm) return;
+    const line = form.querySelector('.pact-line').getBoundingClientRect();
+    const n = 7;
+    for (let i = 0; i < n; i++) setTimeout(() => sparkleAt(line.left + line.width * (0.18 + (0.64 * i) / (n - 1)), line.top + line.height * 0.55, 5), (ms * i) / n);
+  };
+  // 簽約：寫簽名 → 魔法陣 → 蓋章 → 契約成立（在藝名欄按 Enter 也算）
+  form.onsubmit = async (e) => {
     e.preventDefault();
-    draft.name = $app.querySelector('#ob-name').value.trim() || '新人';
-    store.get().profile = draft;
+    if (scene.classList.contains('signing')) return;
+    const input = form.querySelector('#ob-name');
+    draft.name = input.value.trim() || '新人';
+    input.value = draft.name;
+    input.blur();
+    const inkText = form.querySelector('.pact-ink text');
+    inkText.textContent = draft.name;
+    // 名字越長字越小，才不會寫出簽名線（中文字算 1 個字寬，英文數字算 0.6）
+    const units = [...draft.name].reduce((n, ch) => n + (/[\u0000-\u024f]/.test(ch) ? 0.6 : 1), 0);
+    inkText.style.fontSize = `${Math.min(30, Math.floor(270 / Math.max(units, 1)))}px`;
+    form.querySelectorAll('button, input').forEach((x) => { x.disabled = true; });
+    scene.classList.add('signing');
+    sfx('soft');
+    trail(first ? 1500 : 700);
+    await later(first ? 1700 : 800);
+    scene.classList.add('stamped');
+    await later(320);
+    sfx('stamp');
+    const seal = form.querySelector('.pact-seal').getBoundingClientRect();
+    sparkleAt(seal.left + seal.width / 2, seal.top + seal.height / 2, first ? 26 : 14);
+    store.get().profile = { ...draft };
     store.save();
     applyAccent();
-    location.hash = '#/home';
+    if (!first) { await later(900); location.hash = '#/me'; return; }
+    await later(500);
+    scene.classList.add('glow');
+    sfx('reward');
+    confetti(120, scene);
+    await later(1500);
+    const st = STAGES.find((x) => x.id === draft.stage);
+    $app.querySelector('#pactDoneName').textContent = draft.name;
+    $app.querySelector('#pactDoneStage').textContent = `${st?.name || ''}・魔法墨水「${accentOf(draft.accent).name}」`;
+    form.hidden = true;
+    const done = $app.querySelector('#pactDone');
+    done.hidden = false;
+    scene.classList.add('done');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (ttsOK) setTimeout(() => speakTTS('환영해요!', 'ko-KR', 0.85), calm ? 0 : 500);
+    $app.querySelector('#pactStart').onclick = () => { sfx('tap'); location.hash = '#/home'; };
+    // 炫耀時間：把藝名和應援色傳給朋友（不支援分享的瀏覽器就複製文字）
+    $app.querySelector('#pactShare').onclick = async () => {
+      sfx('tap');
+      const text = `我在練習生學院簽下出道魔法契約了！藝名「${draft.name}」，魔法墨水是「${accentOf(draft.accent).name}」。從今天起，每天朝出道前進一點點，一起來追星學中英韓吧！ ${location.origin}${location.pathname}`;
+      try {
+        if (navigator.share) await navigator.share({ title: '練習生學院・魔法契約', text });
+        else { await navigator.clipboard.writeText(text); toast('已複製，貼給朋友吧！也可以直接截圖這張練習生證'); }
+      } catch (err) { /* 取消分享 */ }
+    };
   };
 };
 
