@@ -358,7 +358,6 @@ const ACCS = new Set(ACC_IDS);
 const hasArt = (x) => LAYERS.has(x.id) || ACCS.has(x.id) || ICONED.has(x.id);
 const itemsOf = (cat) => [...PIECES, ...ITEMS, ...HAIRS].filter((x) => cat.slots.includes(x.slot) && hasArt(x));
 let cat = 'top';
-let drawer = true;
 export function renderCloset($app, backBar) {
   syncTry();
   const TRY = tryMode;
@@ -402,31 +401,20 @@ export function renderCloset($app, backBar) {
       <div class="dress-stage me-stage">${TRY ? (a.outfit === 'fan' ? dollSVG({ wear: a.wear }) : `<img class="me-outfit" src="assets/art/me-${a.outfit}.webp" alt="">`) : avatarHTML()}</div>
       <div class="dress-left">
         ${a.outfit === 'fan' ? `<button type="button" class="dress-tool" id="clReset"><img class="ic" src="assets/art/icons/dr-undress.webp" alt=""><small>全部脫掉</small></button>` : ''}
-        ${[0, 1, 2].map((k) => `<button type="button" class="dress-tool look ${a.looks[k] ? 'has' : ''}" data-look="${k}" aria-label="我的搭配 ${k + 1}">${a.looks[k] ? dollSVG({ wear: a.looks[k], box: [40, 0, 346, 1000], cls: 'look-pic', alt: '' }) : ic('heart')}<small>搭配 ${k + 1}</small></button>`).join('')}
       </div>
-      <nav class="dress-cats" aria-label="分類">
-        ${CATS.map((c) => `<button type="button" class="dr-cat ${c.id === cat ? 'on' : ''}" data-cat="${c.id}" aria-pressed="${c.id === cat}">
-          <span class="dr-cat-ic">${catIcon(c)}${catNew(c) ? '<i class="dr-dot"></i>' : ''}</span><b>${c.name}</b><small>${got(c)}</small></button>`).join('')}
-      </nav>
-      <div class="dress-drawer ${drawer ? 'open' : ''}">
-        <div class="dr-head"><b>${C.name}</b><button type="button" class="dr-close" id="drClose" aria-label="收起來">›</button></div>
+      <div class="dress-drawer open">
+        <nav class="dress-cats" aria-label="分類">
+          ${CATS.map((c) => `<button type="button" class="dr-cat ${c.id === cat ? 'on' : ''}" data-cat="${c.id}" aria-pressed="${c.id === cat}">
+            <span class="dr-cat-ic">${catIcon(c)}${catNew(c) ? '<i class="dr-dot"></i>' : ''}</span><b>${c.name}</b></button>`).join('')}
+        </nav>
+        <div class="dr-head"><b>${C.name}</b><small>${got(C)}</small></div>
         <div class="dr-grid">${list.join('') || '<p class="dr-empty">上完課就會拿到新衣服！</p>'}</div>
       </div>
-      ${a.outfit === 'fan' ? `<button type="button" class="dress-save" id="lookSave">${ic('heart')}保存搭配</button>` : '<p class="dress-tip">穿整套造型時不能疊配飾，點「整套 → 自己搭配」回到紙娃娃</p>'}
+      ${a.outfit === 'fan' ? '' : '<p class="dress-tip">穿整套造型時不能疊配飾，點「整套 → 自己搭配」回到紙娃娃</p>'}
     </section>`;
   const again = () => renderCloset($app, backBar);
-  $app.querySelectorAll('.dr-cat').forEach((b) => b.onclick = () => { drawer = !(b.dataset.cat === cat && drawer); cat = b.dataset.cat; again(); });
-  $app.querySelector('#drClose').onclick = () => { drawer = false; again(); };
+  $app.querySelectorAll('.dr-cat').forEach((b) => b.onclick = () => { cat = b.dataset.cat; again(); });
   $app.querySelector('#clReset')?.addEventListener('click', () => { a.wear = a.wear.hairdo ? { hairdo: a.wear.hairdo } : {}; store.save(); again(); }); // 頭髮不算衣服：脫衣服不會換髮型
-  // 我的搭配：保存目前的穿搭到空格（三格都滿就蓋掉第一格），點一下就換上
-  $app.querySelector('#lookSave')?.addEventListener('click', () => {
-    let k = a.looks.findIndex((x) => !x); if (k < 0) k = a.looks.length < 3 ? a.looks.length : 0;
-    a.looks[k] = { ...a.wear }; store.save(); again();
-  });
-  $app.querySelectorAll('[data-look]').forEach((b) => b.onclick = () => {
-    const l = a.looks[+b.dataset.look]; if (!l) return;
-    a.outfit = 'fan'; a.wear = { ...l }; store.save(); again();
-  });
   $app.querySelectorAll('.dr-item:not(.locked)').forEach((b) => b.onclick = () => {
     const { kind, id } = b.dataset;
     if (kind === 'set') a.outfit = id;

@@ -281,3 +281,34 @@ svg.me-doll { overflow: visible; }
   .dress-stage { left: 60px; }
 }
 .dress-try { margin-left: 6px; padding: 3px 10px; border-radius: 999px; background: #4fae9b; color: #fff; font-size: 12px; font-weight: 900; white-space: nowrap; } /* 家長驗證用的試穿模式標籤 */
+
+/* 衣帽間改版（v120）：拿掉「我的搭配」；分類改成衣服面板上方一排奶茶色貼紙標籤，
+   面板像練習生後台的衣架卡（奶油底、縫線邊框），不再是右側直排分頁 */
+.dress-stage { right: 0; }
+.dress-drawer { right: 12px; top: 62px; bottom: 14px; width: 300px; transform: none; background: #fffaf3; border: 3px solid #fff; border-radius: 26px; box-shadow: 0 0 0 2px #ead8c6, 0 10px 26px rgba(150, 110, 80, .22); }
+.dress-drawer::before { content: ""; position: absolute; inset: 6px; border: 2px dashed #ead8c6; border-radius: 20px; pointer-events: none; }
+.dress-drawer::after { content: ""; position: absolute; top: -12px; left: 50%; width: 46px; height: 18px; margin-left: -23px; border-radius: 4px; background: rgba(224, 163, 169, .55); rotate: -4deg; }
+.dress-cats { position: static; width: auto; flex: none; flex-direction: row; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 14px 14px 6px; }
+.dr-cat { flex: none; display: flex; align-items: center; gap: 2px; padding: 3px 10px 3px 4px; border-radius: 999px; border: 2px solid #fff; background: #f6ece2; box-shadow: 0 2px 0 #e3cdb8; color: #8a6a55; }
+.dr-cat b { font-size: 13px; letter-spacing: 0; white-space: nowrap; }
+.dr-cat.on { background: linear-gradient(180deg, #e9b3b8, #c97b84); box-shadow: 0 2px 0 #a8606a; color: #fff; }
+.dr-cat-ic { width: 30px; height: 28px; }
+.dr-cat-ic .mascot { width: 26px; height: 26px; }
+.dr-head { padding: 2px 18px 2px; align-items: baseline; justify-content: flex-start; gap: 8px; }
+.dr-head b { color: #8a6a55; }
+.dr-head small { font-size: 12px; font-weight: 800; color: #b89a85; }
+.dr-grid { padding: 4px 14px 16px; }
+.dr-item { box-shadow: 0 2px 0 #eadccd; color: #6b5547; }
+.dr-pic { background: radial-gradient(circle at 50% 40%, #fff, #f8efe5); }
+.dr-item.on { border-color: #c97b84; box-shadow: 0 0 0 2px #e9b3b8, 0 2px 0 #eadccd; }
+.dr-stage { background: linear-gradient(180deg, #d9b8a0, #b08968); box-shadow: 0 2px 0 #8f6c50; }
+.dress-tip { right: 330px; }
+@media (min-width: 900px) { .dress-stage { right: 330px; } .dress-drawer { width: 300px; } }
+@media (max-width: 640px) {
+  .dress-drawer { left: 8px; right: 8px; top: auto; bottom: 10px; width: auto; height: 210px; transform: none; }
+  .dress-cats { padding: 12px 12px 4px; }
+  .dress-stage { left: 60px; right: 0; bottom: 226px; }
+  .dress:has(.dress-drawer.open) .dress-stage { bottom: 226px; }
+  .dress-tip { right: 12px; bottom: 228px; }
+}
+@media (min-width: 641px) { .dress-cats { flex-wrap: wrap; overflow: visible; } }
