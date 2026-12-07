@@ -390,6 +390,21 @@ BADGES.push(
 );
 for (const [id, w] of Object.entries(WORDS)) w.id = id;
 
+// ───────── 第四季「世界巡演篇」（第 55 天起）併進主課程 ─────────
+import { CHAPTERS4, WORDS4, LEVELS4, STORIES4, TEASERS4, INTROS4, KEEPSAKES4 } from './course4.js';
+for (const id of Object.keys(WORDS4)) if (WORDS[id]) throw new Error(`單字 id 重複：${id}`);
+CHAPTERS.push(...CHAPTERS4);
+Object.assign(WORDS, WORDS4);
+LEVELS.push(...LEVELS4);
+Object.assign(STORIES, STORIES4);
+Object.assign(TEASERS, TEASERS4);
+Object.assign(INTROS, INTROS4);
+Object.assign(KEEPSAKES, KEEPSAKES4);
+BADGES.push(
+  { id: 'ch20', emoji: '🌎', name: '世界巡演首站', desc: '通過第二十章 BOSS', color: '#f59e0b', check: (s) => !!s.course.cleared.b20 },
+);
+for (const [id, w] of Object.entries(WORDS)) w.id = id;
+
 // ───────── 第一季短劇補上「發光單字」（2026-11-06）─────────
 // 第一季寫的時候短劇台詞沒有放進當天的 3 個字；這裡把字自然地放進台詞並標記 { w, hl }，
 // 看劇時會發光讓孩子點擊收集，上課時也能回到這一格復習。null＝那一格維持原本台詞。

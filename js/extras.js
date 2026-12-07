@@ -276,4 +276,35 @@ export const EXTRAS = {
     X('keychain', '🗝️', '鑰匙圈', 'keychain', '열쇠고리', 'yeolsoegori', '열쇠（鑰匙）＋고리（圈）', { s: C('leo', 'This keychain is a gift for you.', '이 열쇠고리는 선물이에요.', 'I yeolsoegorineun seonmurieyo.', '這個鑰匙圈送你。'), en: 'keychain', ko: '열쇠고리' }),
     X('newyear', '🧧', '新年', 'New Year', '새해', 'saehae', '新年快樂＝새해 복 많이 받으세요（新年多福）', { d: 3, en: 'New Year', ko: '새해' }),
   ],
+  // ── 第四季「世界巡演篇」──
+  d55: [
+    X('circle', '⭕', '圓圈', 'circle', '동그라미', 'donggeurami', '韓國老師改考卷，答對是畫 동그라미（○）', { d: 2, en: 'circle', ko: '동그라미' }),
+    X('hometown', '🏡', '家鄉', 'hometown', '고향', 'gohyang', '漢字詞「故鄉」→ 고향', { d: 3, en: 'hometown', ko: '고향' }),
+    X('debut', '🌟', '出道', 'debut', '데뷔', 'debwi', '外來語 debut（法文）→ 데뷔；出道舞台＝데뷔 무대', { d: 4, en: 'debut', ko: '데뷔' }),
+  ],
+  d56: [
+    X('awhile', '⏳', '一下子', 'a while', '잠깐', 'jamkkan', '잠깐만요！＝等一下！韓劇超常聽到', { d: 1, en: 'a while', ko: '잠깐' }),
+    X('stay', '🪑', '待著、留下', 'stay', '있을게요', 'isseulgeyo', '있어요（在）＋-ㄹ게요（我會）＝我會待在這裡', { d: 4, en: 'stay', ko: '있을게요' }),
+    X('swing', '🎠', '鞦韆', 'swing', '그네', 'geune', '盪鞦韆＝그네를 타요；韓國的端午節有盪鞦韆比賽', { s: C('me', "Let's ride the swing together!", '그네 같이 타요!', 'Geune gachi tayo!', '一起盪鞦韆吧！'), en: 'swing', ko: '그네' }),
+  ],
+  d57: [
+    X('noway', '😮', '不會吧', 'no way', '말도 안 돼요', 'maldo an dwaeyo', '直譯是「話都說不通」；驚訝、不敢相信時說', { d: 0, en: 'No way', ko: '말도 안 돼요' }),
+    X('myself', '🙋', '自己', 'myself', '스스로', 'seuseuro', '스스로＝靠自己；自己決定＝스스로 결정해요', { d: 1, en: 'myself', ko: '스스로' }),
+    X('still', '💗', '還是、仍然', 'still', '아직도', 'ajikdo', '아직＝還；아직도＝到現在都還是', { d: 3, en: 'still', ko: '아직도' }),
+  ],
+  d58: [
+    X('welcome', '🤗', '歡迎', 'welcome', '환영해요', 'hwanyeonghaeyo', '漢字詞「歡迎」→ 환영；歡迎光臨是 어서 오세요', { d: 0, en: 'Welcome', ko: '환영해요' }),
+    X('safely', '🛡️', '平安地', 'safely', '무사히', 'musahi', '漢字「無事」＋히＝平安無事地', { d: 1, en: 'safely', ko: '무사히' }),
+    X('nap', '😴', '午覺、小睡', 'nap', '낮잠', 'natjam', '낮（白天）＋잠（睡覺）＝白天睡的覺', { d: 4, en: 'nap', ko: '낮잠' }),
+  ],
+  d59: [
+    X('slowly', '🐢', '慢慢地', 'slowly', '천천히', 'cheoncheonhi', '慢慢來＝천천히 해요；快一點是 빨리', { d: 1, en: 'slowly', ko: '천천히' }),
+    X('pronunciation', '👄', '發音', 'pronunciation', '발음', 'bareum', '漢字詞「發音」→ 발음，跟中文一樣！', { d: 1, en: 'pronunciation', ko: '발음' }),
+    X('luck', '🍀', '好運', 'luck', '행운', 'haengun', '漢字詞「幸運」→ 행운；祝你好運＝행운을 빌어요', { d: 4, en: 'lucky', ko: '행운' }),
+  ],
+  d60: [
+    X('almost', '🔜', '幾乎、快要', 'almost', '거의', 'geoui', '거의＝幾乎；說話時「의」常念成「이」', { d: 1, en: 'Almost', ko: '거의' }),
+    X('encore', '👏', '安可', 'encore', '앵콜', 'aengkol', '外來語 encore（法文）；標準寫法是 앙코르，粉絲常喊 앵콜', { d: 3, en: 'encore', ko: '앵콜' }),
+    X('hug', '🫂', '擁抱', 'hug', '안아요', 'anayo', '안다＝抱；抱抱我＝안아 주세요', { s: C('mina', 'Great job! Let me give you a hug.', '수고했어요! 안아 줄게요.', 'Sugohaesseoyo! Ana julgeyo.', '辛苦了！來，抱一個。'), en: 'hug', ko: '안아' }),
+  ],
 };
