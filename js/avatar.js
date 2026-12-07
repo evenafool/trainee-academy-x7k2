@@ -185,11 +185,11 @@ export const ITEMS = [
   { id: 'cheekstar', slot: 'face', emoji: '⭐', name: '臉頰星星貼紙', how: '學會 150 個單字', unlock: learned(150) },
 ];
 
-// 寵物＝吉祥物露露（露娜的小貓化身）：跟著劇情解鎖不同姿勢，在衣帽間挑一個陪在身邊
+// 寵物＝吉祥物露露（露娜的小黑兔化身）：跟著劇情解鎖不同姿勢，在衣帽間挑一個陪在身邊
 export const MASCOT_POSES = [
   { id: 'happy', name: '開心揮手', how: '一開始就有', unlock: () => true },
   { id: 'cheer', name: '應援加油', how: '看完第 4 天「NOVA 上台了」', unlock: cleared('d4') },
-  { id: 'love', name: '尾巴比愛心', how: '看完第 6 天「你的本命是誰」', unlock: cleared('d6') },
+  { id: 'love', name: '雙手比愛心', how: '看完第 6 天「你的本命是誰」', unlock: cleared('d6') },
   { id: 'think', name: '歪頭思考', how: '通過第一章 BOSS', unlock: cleared('b1') },
   { id: 'sleepy', name: '想睡覺', how: '看完第 16 天「早上六點」', unlock: cleared('d16') },
   { id: 'party', name: '撒彩帶慶祝', how: '看完第 30 天「出道舞台」', unlock: cleared('d30') },
