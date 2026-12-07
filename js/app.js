@@ -10,6 +10,7 @@ import { rewardForDay, rewardHTML, MEMBERS, MERCH } from './rewards.js';
 import { renderExam, examNext, examStats } from './exam.js';
 import { mountHost } from './npc.js';
 import { renderHangul, hangulProgress, TOTAL as HANGUL_TOTAL } from './hangul.js';
+import { renderWordBeat, beatNodeHTML, beatMapFocus } from './wbeat.js';
 import { avatarHTML, avatarState, newUnlocks, renderCloset, myLookSVG, HEAD_BOX, CARD_BOX } from './avatar.js';
 import { renderFriends, friendCount } from './friends.js';
 import { initCloud, accountHTML, bindAccount, currentUser, onChats } from './cloud.js';
@@ -167,6 +168,8 @@ let flash = null;
 views.talk = (arg) => renderTalk($app, arg);
 views.exam = (arg) => renderExam($app, arg);
 views.hangul = (arg) => renderHangul($app, arg);
+// 單字節奏：章節地圖上每一章 BOSS 前面的一關（js/wbeat.js）
+views.beat = (arg) => renderWordBeat($app, arg);
 views.game = (arg = 'match') => (arg.startsWith('speed') ? renderSpeed : renderMatch)($app, arg.endsWith('-en') ? 'en' : arg.endsWith('-ko') ? 'ko' : 'all');
 
 // 版權標示（我的、歡迎頁、首頁底部）
@@ -902,7 +905,8 @@ views.map = () => {
     if (lv.boss) {
       const open = cleared[lv.id] || LEVELS.filter((l) => l.ch === lv.ch && !l.boss).every((l) => cleared[l.id]);
       const bs = cleared[lv.id] ? '　' + '★'.repeat(cleared[lv.id]) + '☆'.repeat(3 - cleared[lv.id]) : '';
-      return `<div class="map-boss ${cleared[lv.id] ? 'done' : ''} ${open ? '' : 'lock'}"><img class="boss-art" src="assets/art/story-${lv.id}.webp" alt="" onerror="this.remove()">${ic('trophy')}<b>${esc(lv.title)}</b>
+      // BOSS 前面先放這一章的「單字節奏」（這一章的每一天都上完就解鎖）
+      return `${beatNodeHTML(lv.ch)}<div class="map-boss ${cleared[lv.id] ? 'done' : ''} ${open ? '' : 'lock'}"><img class="boss-art" src="assets/art/story-${lv.id}.webp" alt="" onerror="this.remove()">${ic('trophy')}<b>${esc(lv.title)}</b>
         <small>主題單字特訓：${esc(lv.theme || '')}（${lv.words?.length || 0} 個字）${bs}</small>
         ${open ? `<a class="pill-btn strong" href="#/talk/${lv.id}">${ic('mic')} ${cleared[lv.id] ? '再挑戰一次' : '開始挑戰'}</a>` : '<small class="muted">完成這一章的每一天就會解鎖</small>'}</div>`;
     }
@@ -923,7 +927,8 @@ views.map = () => {
   $app.innerHTML = `${backBar('#/home', '章節地圖')}
     <p class="muted center">破過的篇章可以「回放」：重看短劇、重演對話。舊的字會在上課和語音特訓裡隨機出現，越聽越熟！</p>
     <div class="map-path">${nodes}</div>`;
-  $app.querySelector('.map-node.now')?.scrollIntoView({ block: 'center' });
+  // 從單字節奏回來：捲到那一關；不然捲到今天的那一天
+  if (!beatMapFocus($app)) $app.querySelector('.map-node.now')?.scrollIntoView({ block: 'center' });
   const days = LEVELS.filter((l) => !l.boss);
   $app.querySelectorAll('[data-drama]').forEach((b) => { b.onclick = () => { const k = +b.dataset.drama; openDrama(days[k - 1], k, { endLabel: '關閉' }); }; });
 };
@@ -1168,10 +1173,10 @@ function route() {
   if (view !== views.talk) stopTalk();
   if (view !== views.chat) stopChat();
   document.body.classList.toggle('is-lobby', view === views.home || view === views.talk);
-  const hideNav = (['onboard', 'quiz', 'flash', 'talk', 'chat', 'closet'].includes(name) && !(name === 'onboard' && s.profile)) || (name === 'hangul' && /^sing/.test(arg || ''));
+  const hideNav = (['onboard', 'quiz', 'flash', 'talk', 'chat', 'closet'].includes(name) && !(name === 'onboard' && s.profile)) || (name === 'hangul' && /^sing/.test(arg || '')) || name === 'beat';
   $nav.hidden = hideNav;
   // 子頁面也讓所屬的分頁亮著（例如 40 音、小遊戲 → 練習；衣帽間 → 我的）
-  const PARENT_TAB = { hangul: 'practice', game: 'practice', subject: 'practice', deck: 'practice', wrong: 'practice', map: 'practice', quiz: 'practice', flash: 'practice', closet: 'me', history: 'me', chat: 'friends', onboard: 'me' };
+  const PARENT_TAB = { hangul: 'practice', beat: 'practice', game: 'practice', subject: 'practice', deck: 'practice', wrong: 'practice', map: 'practice', quiz: 'practice', flash: 'practice', closet: 'me', history: 'me', chat: 'friends', onboard: 'me' };
   // 從哪一個分頁進來，就亮哪一個分頁、返回鍵也回到那裡（例如從練習區進 40 音，返回就回練習區）
   const HUBS = ['home', 'practice', 'exam', 'cards', 'friends', 'me'];
   if (HUBS.includes(name) && !arg) route.hub = `#/${name}`;

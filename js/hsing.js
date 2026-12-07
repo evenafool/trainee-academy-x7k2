@@ -39,7 +39,9 @@ const SYNC = -0.023;
 // ───────── 獎勵（全部事先公開） ─────────
 // 舞台小卡：每首歌 2 星以上拿到（卡面是主角自己），全連擊變閃卡
 // 稱號：完成條件一看就懂；音符造型：遊戲裡的飾品，換了音符就變樣子
-const TITLES = [
+// 單字節奏（js/wbeat.js）的成績也記在同一個 rhythm 裡（w1、w2…＝第幾章），共用稱號和音符造型
+const isWordStage = (k) => /^w\d+$/.test(k);
+export const TITLES = [
   { id: 'debut', name: '節奏新星', how: '玩完一首歌', ok: (R) => Object.values(R).some((r) => r.plays) },
   { id: 'combo20', name: '連擊魔法師', how: '連擊 20 下', ok: (R) => Object.values(R).some((r) => r.combo >= 20) },
   { id: 'fc', name: '全連擊達人', how: '一首歌全部點到', ok: (R) => Object.values(R).some((r) => r.fc) },
@@ -49,19 +51,21 @@ const TITLES = [
   { id: 'c2', name: '雙子音鼓手', how: '雙子音歌 2 星', ok: (R) => R.c2?.stars >= 2 },
   { id: 'v2', name: '複合母音偶像', how: '複合母音歌 2 星', ok: (R) => R.v2?.stars >= 2 },
   { id: 'star', name: '40 音舞台主角', how: '四首都 3 星', ok: (R) => STAGES.every((x) => R[x.id]?.stars >= 3) },
+  { id: 'wdj', name: '單字 DJ', how: '單字節奏 2 星', ok: (R) => Object.entries(R).some(([k, r]) => isWordStage(k) && r.stars >= 2) },
+  { id: 'wking', name: '三語節奏王', how: '5 關單字節奏 3 星', ok: (R) => Object.entries(R).filter(([k, r]) => isWordStage(k) && r.stars >= 3).length >= 5 },
 ];
-const SKINS = [
+export const SKINS = [
   { id: 'bubble', name: '泡泡', how: '一開始就有', ok: () => true },
   { id: 'gem', name: '寶石', how: '玩完一首歌', ok: (R) => Object.values(R).some((r) => r.plays) },
   { id: 'heart', name: '愛心', how: '任一首 2 星', ok: (R) => Object.values(R).some((r) => r.stars >= 2) },
   { id: 'star', name: '星星', how: '全連擊一次', ok: (R) => Object.values(R).some((r) => r.fc) },
 ];
-function rhythmState() {
+export function rhythmState() {
   const h = (store.get().hangul ??= { heard: {}, passed: {} });
   h.rhythm ??= {};
   return h;
 }
-const unlocked = (R) => ({
+export const unlocked = (R) => ({
   cards: STAGES.filter((x) => R[x.id]?.stars >= 2).map((x) => x.id),
   titles: TITLES.filter((t) => t.ok(R)).map((t) => t.id),
   skins: SKINS.filter((t) => t.ok(R)).map((t) => t.id),
@@ -82,8 +86,8 @@ function stageCardHTML(stId, rec, { locked = false } = {}) {
 
 // 打擊音：點到時一聲清脆的「叮」（跟著音效開關）
 let ac = null;
-const audioCtx = () => { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ac ??= new AC(); ac.resume?.(); return ac; };
-function hitSound(kind) {
+export const audioCtx = () => { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ac ??= new AC(); ac.resume?.(); return ac; };
+export function hitSound(kind) {
   if (store.get().settings?.sfx === false) return;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
@@ -97,6 +101,70 @@ function hitSound(kind) {
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
   };
   if (kind === 'p') { tone(1568, 0.16, 0.09); tone(3136, 0.08, 0.03); } else tone(1175, 0.12, 0.07, 'triangle');
+}
+
+// ───────── 共用：目前戴的稱號、音符造型、結算時「新收藏」、我的舞台收藏（40 音節奏舞台、單字節奏都用） ─────────
+export const currentSkin = () => rhythmState().rhythmSkin || 'bubble';
+export const currentTitle = () => TITLES.find((t) => t.id === rhythmState().rhythmTitle && unlocked(rhythmState().rhythm).titles.includes(t.id));
+// 這次結算前後比一比：剛拿到的小卡、稱號、音符造型（新稱號自動戴上）
+export function freshUnlocks(before) {
+  const h = rhythmState();
+  const after = unlocked(h.rhythm);
+  const fresh = [
+    ...after.cards.filter((x) => !before.cards.includes(x)).map((id) => ({ k: 'card', id })),
+    ...after.titles.filter((x) => !before.titles.includes(x)).map((id) => ({ k: 'title', id })),
+    ...after.skins.filter((x) => !before.skins.includes(x)).map((id) => ({ k: 'skin', id })),
+  ];
+  const nt = fresh.filter((x) => x.k === 'title').pop();
+  if (nt) h.rhythmTitle = nt.id;
+  return fresh;
+}
+export function freshHTML(x) {
+  if (x.k === 'card') return `<span class="rg-get card">${stageCardHTML(x.id, rhythmState().rhythm[x.id])}</span>`;
+  if (x.k === 'title') return `<span class="rg-get title">${ic('medal')}<b>${esc(TITLES.find((t) => t.id === x.id).name)}</b><small>稱號</small></span>`;
+  return `<span class="rg-get skin"><i class="rg-note sk-${x.id} v"><b>ㅏ</b></i><b>${esc(SKINS.find((t) => t.id === x.id).name)}</b><small>音符造型</small></span>`;
+}
+// 我的舞台收藏：小卡、稱號、音符造型（全部事先看得到怎麼拿）。root 裡要有 #rgModal、#rgStart（換稱號時更新開始卡上的稱號）
+export function openRhythmBag(root) {
+  const $ = (q) => root.querySelector(q);
+  const h = rhythmState(); const R = h.rhythm; const u = unlocked(R);
+  const m = $('#rgModal');
+  m.innerHTML = `<div class="rg-bag" role="dialog" aria-label="我的舞台收藏">
+    <button type="button" class="hs-in-x" data-x aria-label="關起來">✕</button>
+    <h3>${ic('trophy')} 我的舞台收藏</h3>
+    <h4>${ic('cards')} 舞台小卡 <small>${u.cards.length}／${STAGES.length}</small></h4>
+    <div class="rg-bag-cards">${STAGES.map((x) => stageCardHTML(x.id, R[x.id], { locked: !u.cards.includes(x.id) })).join('')}</div>
+    <h4>${ic('medal')} 稱號 <small>${u.titles.length}／${TITLES.length}</small></h4>
+    <div class="rg-bag-titles">${TITLES.map((t) => {
+      const ok = u.titles.includes(t.id);
+      return `<button type="button" class="rg-tt ${ok ? '' : 'locked'} ${h.rhythmTitle === t.id && ok ? 'on' : ''}" data-title="${t.id}"${ok ? '' : ' disabled'}><b>${esc(t.name)}</b><small>${esc(t.how)}</small></button>`;
+    }).join('')}</div>
+    <h4>${ic('star')} 音符造型</h4>
+    <div class="rg-bag-skins">${SKINS.map((t) => {
+      const ok = u.skins.includes(t.id);
+      return `<button type="button" class="rg-sk ${ok ? '' : 'locked'} ${currentSkin() === t.id ? 'on' : ''}" data-skin="${t.id}"${ok ? '' : ' disabled'}><i class="rg-note sk-${t.id} ${t.id === 'heart' ? 'v' : 'c'}"><b>${ok ? 'ㄱ' : '?'}</b></i><b>${esc(t.name)}</b><small>${ok ? '' : esc(t.how)}</small></button>`;
+    }).join('')}</div>
+  </div>`;
+  m.hidden = false;
+  m.onclick = (e) => {
+    if (e.target === m || e.target.closest('[data-x]')) { m.hidden = true; return; }
+    const t = e.target.closest('[data-title]');
+    if (t && !t.disabled) {
+      h.rhythmTitle = h.rhythmTitle === t.dataset.title ? '' : t.dataset.title; store.save();
+      m.querySelectorAll('[data-title]').forEach((b) => b.classList.toggle('on', b.dataset.title === h.rhythmTitle));
+      const tag = $('.rg-title-tag'); const cur = currentTitle();
+      if (tag) tag.innerHTML = cur ? `${ic('medal')}${esc(cur.name)}` : '';
+      else if (cur) $('#rgStart').insertAdjacentHTML('afterbegin', `<span class="rg-title-tag">${ic('medal')}${esc(cur.name)}</span>`);
+      sfx('tap');
+    }
+    const k = e.target.closest('[data-skin]');
+    if (k && !k.disabled) {
+      h.rhythmSkin = k.dataset.skin; store.save();
+      m.querySelectorAll('[data-skin]').forEach((b) => b.classList.toggle('on', b.dataset.skin === h.rhythmSkin));
+      root.className = root.className.replace(/skin-\w+/, `skin-${h.rhythmSkin}`);
+      sfx('tap');
+    }
+  };
 }
 
 // ───────── 畫面 ─────────

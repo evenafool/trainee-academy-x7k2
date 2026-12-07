@@ -10,6 +10,7 @@ import { rewardForDay, stillForDay, rewardHTML } from './rewards.js';
 import { sfx, duck } from './sound.js';
 import { openDrama, closeDrama, openStage, panelSrcs } from './drama.js';
 import { THEMES } from './themes.js';
+import { beatOpen } from './wbeat.js';
 
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
 const NAMES = { me: '你', mina: '敏雅', leo: 'Leo', nova: '露娜', kong: '孔老師', seoyun: '徐允', coach: '姜教練' };
@@ -807,6 +808,8 @@ export function showResult(lv, n, res) {
   const words = [...lv.words, ...(lv.extra || [])].map((id) => WORDS[id]).filter(Boolean);
   const next = DAYS()[n]; // n 是從 1 開始的第幾天，所以 DAYS()[n] 就是下一集
   const d = res.daily;
+  // 這一章的每一天都上完 → 章節地圖上 BOSS 前面的「單字節奏」解鎖了；還沒玩過就在成績單多一顆按鈕
+  const beatNew = lv.ch && beatOpen(lv.ch) && !store.get().hangul?.rhythm?.[`w${lv.ch}`];
   const box = document.createElement('dialog');
   box.className = 'result';
   box.setAttribute('aria-labelledby', 'resTitle');
@@ -820,6 +823,7 @@ export function showResult(lv, n, res) {
       ${next ? `<div class="result-next"><b>明天・第 ${n + 1} 集</b>${esc(STORIES[next.id]?.title || next.title)}${TEASERS[lv.id] ? `<br>${esc(TEASERS[lv.id])}` : ''}</div>` : ''}
       <div class="result-actions">
         <button type="button" class="result-go" id="resHome">${ic('gift')} 回首頁領獎勵</button>
+        ${beatNew ? `<a class="result-go alt" href="#/beat/${lv.ch}">${ic('cards')} 玩單字節奏</a>` : ''}
         <a class="result-go alt" href="#/practice">再玩一個練習</a>
       </div>
     </div>`;

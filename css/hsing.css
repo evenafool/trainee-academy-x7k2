@@ -649,3 +649,114 @@
 }
 @keyframes rgFeverLite { 0% { box-shadow: inset 0 0 50px var(--pk); } 100% { box-shadow: inset 0 0 0 transparent; } }
 @keyframes rgPulseLite { from { opacity: 1; transform: scaleY(1.8); } to { transform: none; } }
+
+/* ───────── 單字節奏（js/wbeat.js）：章節地圖上每章 BOSS 前的一關；舞台沿用上面的 40 音節奏舞台（.hs.rg），這裡只加單字用的 ───────── */
+/* 章節地圖上的入口：左邊小舞台（三條發光軌道、單字圖往下掉），右邊這一章的 9 個字 */
+.map-beat { position: relative; justify-self: center; width: min(420px, 92%); box-sizing: border-box; display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: center; padding: 10px; border-radius: 24px; border: 3px solid #fff; background: linear-gradient(170deg, #fff, #f4eeff); box-shadow: 0 6px 0 #ddd2ef, 0 12px 22px rgba(110, 80, 160, .16); }
+.map-beat.lock { filter: grayscale(.85); opacity: .6; }
+.map-beat.new { box-shadow: 0 0 0 4px #b9a2ff, 0 12px 26px rgba(139, 120, 214, .4); animation: mbGlow 1.8s ease-in-out infinite; }
+@keyframes mbGlow { 50% { box-shadow: 0 0 0 7px rgba(185, 162, 255, .5), 0 12px 26px rgba(139, 120, 214, .4); } }
+.mb-stage { position: relative; display: block; width: 130px; height: 88px; border-radius: 16px; overflow: hidden; background: radial-gradient(ellipse at 50% 115%, rgba(255, 120, 190, .6), transparent 60%), linear-gradient(180deg, #2c1645, #160b24); }
+.mb-lane { position: absolute; top: 0; bottom: 0; width: 33.333%; border-right: 1px solid rgba(255, 255, 255, .16); }
+.mb-lane:nth-child(1) { left: 0; }
+.mb-lane:nth-child(2) { left: 33.333%; }
+.mb-lane:nth-child(3) { left: 66.666%; border-right: 0; }
+.mb-line { position: absolute; left: 0; right: 0; bottom: 14px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #ff8fb8, #ffd36a, #b9a2ff); box-shadow: 0 0 8px #ff8fb8; }
+.mb-note { position: absolute; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; display: grid; place-items: center; background: #fffaf3; box-shadow: 0 3px 0 #cdb6a4; }
+.mb-note .wic { width: 24px; height: 24px; }
+.mb-note.n0 { left: 16.667%; top: 8px; }
+.mb-note.n1 { left: 50%; top: 40px; }
+.mb-note.n2 { left: 83.333%; top: 20px; }
+.map-beat.new .mb-note { animation: mbFall 1.2s ease-in-out infinite alternate; }
+.map-beat.new .mb-note.n1 { animation-delay: -.4s; }
+.map-beat.new .mb-note.n2 { animation-delay: -.8s; }
+@keyframes mbFall { to { translate: 0 8px; } }
+.mb-body { display: grid; gap: 3px; justify-items: start; min-width: 0; }
+.mb-kind { display: inline-flex; align-items: center; gap: 4px; color: #8b78d6; font-weight: 800; }
+.mb-kind .ic { width: 22px; height: 22px; }
+.mb-kind em { font-style: normal; font-size: 11px; font-weight: 900; letter-spacing: .5px; color: #fff; background: #e0608f; border-radius: 999px; padding: 0 7px; }
+.mb-body > b { color: #4a3728; }
+.mb-words { display: flex; flex-wrap: wrap; gap: 2px; }
+.mb-words .wic { width: 22px; height: 22px; }
+@media (max-width: 900px) {
+  .map-beat { grid-template-columns: 100px 1fr; }
+  .mb-stage { width: 100px; height: 70px; }
+  .mb-note { width: 28px; height: 28px; margin-left: -14px; }
+  .mb-note .wic { width: 21px; height: 21px; }
+  .mb-note.n1 { top: 30px; }
+}
+/* 文字鍵：韓文粉紅、英文藍、中文紫的膠囊立體鍵，字多自動縮小；韓文鍵頭上冒出單字圖 */
+.wb-n.ko { --n1: #ec5b93; --n3: #a8295d; }
+.wb-n.en { --n1: #3f86e0; --n3: #1f4f9c; }
+.wb-n.zh { --n1: #8b5cf6; --n3: #5a35b5; }
+.wb-n.t::before, .wb-n.t::after { border-radius: 999px !important; clip-path: none !important; -webkit-mask: none !important; mask: none !important; inset: 0 !important; }
+.wb-n.t::before { background: var(--n1) !important; }
+.wb-n.t::after { background: var(--n3) !important; }
+#rgNotes .wb-n.t { width: auto; min-width: 72px; max-width: 124px; height: 58px; padding: 0 12px; box-sizing: border-box; }
+#rgNotes .wb-n.t b, .rg-in-demo .wb-n.t b { font-size: var(--fs, 26px); margin-top: -3px; line-height: 1.05; white-space: normal; text-align: center; letter-spacing: 0; }
+.wb-wi { position: absolute; left: 50%; top: -30px; translate: -50% 0; z-index: 1; width: 40px; height: 40px; padding: 3px; box-sizing: border-box; border-radius: 50%; background: #fffaf3; box-shadow: 0 2px 0 #cdb6a4, 0 2px 6px rgba(0, 0, 0, .35); }
+.wb-qm { position: absolute; right: -6px; top: -10px; z-index: 1; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 16px; font-weight: 900; line-height: 1; color: #6b4600; background: #ffd36a; box-shadow: 0 2px 0 #b07a10; }
+.rg-in-demo .wb-n.t { width: auto; min-width: 64px; height: 50px; padding: 0 12px; box-sizing: border-box; }
+.rg-in-demo .wb-wi { width: 30px; height: 30px; top: -22px; }
+/* 找一找的圖鍵：奶油色圓鍵中間一張單字圖；點錯的那張搖一搖、正確的那張發光 */
+.wb-n.pic { --n1: #fffaf3; --n3: #cdb6a4; --nc: #fff; }
+#rgNotes .wb-n.pic { width: 80px; height: 80px; }
+.wb-pic { position: relative; width: 62px; height: 62px; object-fit: contain; margin-top: -4px; pointer-events: none; }
+.wb-n.pic.reveal { scale: 1.12; filter: drop-shadow(0 0 10px #5fe0b8) drop-shadow(0 0 3px #fff); }
+.wb-n.pic.bad { animation: wbShake .4s ease-in-out; filter: grayscale(.7) brightness(.75); }
+.wb-n.gone { opacity: 0; transition: opacity .3s; }
+@keyframes wbShake { 20%, 60% { translate: -8px 0; } 40%, 80% { translate: 8px 0; } }
+/* 看板：跟著唸＝圖＋韓英中；找一找＝題目字＋問號；有歌的章＝歌詞（這一章的字下面有中文） */
+.wb .rg-lyric.hs-lyric { height: 92px; }
+.wb-b { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; min-width: 0; animation: rgFlash .35s cubic-bezier(.3, 1.7, .5, 1); }
+.wb-b .ic { width: 34px; height: 34px; flex: none; }
+.wb-b.sec b { font-size: 30px; color: #fff; text-shadow: 0 0 10px var(--pk), 0 0 22px var(--lv); }
+.wb-b-langs { display: flex; gap: 2px; font-style: normal; }
+.wb-b-langs .ic { width: 26px; height: 26px; }
+.wb-b-pic { width: 64px; height: 64px; flex: none; padding: 4px; box-sizing: border-box; border-radius: 16px; background: #fffaf3; box-shadow: 0 0 14px rgba(255, 255, 255, .35); }
+.wb-b-t { display: grid; justify-items: start; gap: 1px; min-width: 0; line-height: 1.1; }
+.wb-b-t b { font-size: 28px; color: #ffc2da; text-shadow: 0 0 10px rgba(255, 120, 190, .8); white-space: nowrap; }
+.wb-b-t em { font-style: normal; font-size: 19px; font-weight: 900; color: #a9d6ff; white-space: nowrap; }
+.wb-b-t small { font-size: 16px; font-weight: 900; color: #d9c8ff; }
+.wb-b.ask b { font-size: 34px; white-space: nowrap; }
+.wb-b.ask.ko b { color: #ffc2da; text-shadow: 0 0 10px rgba(255, 120, 190, .8); }
+.wb-b.ask.en b { color: #a9d6ff; text-shadow: 0 0 10px rgba(80, 160, 255, .8); }
+.wb-b .wb-qm { position: static; width: 34px; height: 34px; font-size: 22px; }
+.wb-b.end { flex-wrap: wrap; gap: 4px; }
+.wb-b.end .wic { width: 32px; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 50%; background: #fffaf3; }
+.wb-b.line { flex-wrap: wrap; gap: 0 6px; font-size: 22px; font-weight: 900; color: #fff; text-align: center; line-height: 1.2; }
+.wb-b.line b { display: inline-grid; justify-items: center; color: #ffc2da; line-height: 1.1; text-shadow: 0 0 10px rgba(255, 120, 190, .8); }
+.wb-b.line b small { font-size: 12px; color: #ffe39a; text-shadow: none; }
+/* 跟著唸：判定圈下面標出每條軌道的語言（韓・英・中） */
+.wb-langs { position: absolute; left: 0; right: 0; bottom: 6px; z-index: 3; display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.wb-langs i { font-style: normal; }
+.wb-langs .ic { width: 32px; height: 32px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+.hs.wb.sec-a .wb-langs { opacity: 1; }
+/* 右上角小框：剛點的字（圖＋韓文）；找一找點錯變紅、顯示正確的圖 */
+.wb .rg-flash img { width: 52px; height: 52px; object-fit: contain; opacity: .6; }
+.wb .rg-flash.hit img { opacity: 1; }
+.wb .rg-flash small { max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.wb .rg-flash.hit { border-color: #5fe0b8; box-shadow: 0 0 22px #5fe0b8; }
+.wb .rg-flash.hit small { color: #c9f7e7; }
+.wb .rg-flash.bad { border-color: #ff8a8a; box-shadow: 0 0 22px rgba(255, 120, 120, .8); }
+.wb .rg-flash.go img { animation: rgFlash .35s cubic-bezier(.3, 1.7, .5, 1); }
+/* 開始卡：多一排這一章的單字圖 */
+.wb .rg-start .hs-go { grid-row: 1 / span 5; }
+.wb .rg-start-song { font-size: 20px; letter-spacing: 1px; white-space: normal; }
+.wb-start-words { display: flex; flex-wrap: wrap; gap: 3px; max-width: 230px; }
+.wb-start-words .wic { width: 24px; height: 24px; padding: 2px; box-sizing: border-box; border-radius: 50%; background: rgba(255, 250, 243, .95); }
+.rg-cheer.wb-count { font-size: 72px; }
+/* 結算：這一章的字（找一找答對＝綠框），點一下念韓文和英文 */
+.wb-res-words { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 100%; }
+.wb-rw { display: grid; justify-items: center; min-width: 0; padding: 4px 2px; border-radius: 14px; border: 2px dashed rgba(255, 255, 255, .4); background: rgba(255, 255, 255, .08); font: inherit; color: #fff; cursor: pointer; }
+.wb-rw .wic { width: 34px; height: 34px; padding: 2px; box-sizing: border-box; border-radius: 50%; background: #fffaf3; }
+.wb-rw b { font-size: 15px; line-height: 1.25; }
+.wb-rw small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; font-weight: 800; line-height: 1.25; opacity: .85; }
+.wb-rw.ok { border-style: solid; border-color: #5fe0b8; background: rgba(14, 150, 112, .3); box-shadow: 0 0 8px rgba(95, 224, 184, .45); }
+.wb-rw.miss { opacity: .65; }
+.wb .rg-res-acts { flex-wrap: wrap; justify-content: center; gap: 8px; }
+.wb .rg-btn { font-size: 15px; padding: 6px 14px 6px 8px; }
+.wb .rg-btn.map { background: linear-gradient(180deg, #8fd3c4, #4fae9b); box-shadow: 0 4px 0 #2f7d6c; }
+@media (prefers-reduced-motion: reduce) {
+  .map-beat.new, .map-beat.new .mb-note, .wb-b, .wb-n.pic.bad, .wb .rg-flash.go img { animation: none; }
+}
