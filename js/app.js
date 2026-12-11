@@ -1,7 +1,7 @@
 import { STAGES, SUBJECTS, DECKS, RANKS, ACCENTS, CHEERS_RIGHT, CHEERS_WRONG } from './data.js';
 import { LEVELS, WORDS, STORIES, TEASERS, CHAPTERS, KEEPSAKES } from './course.js';
 import { applyNames, DEFAULT_NAMES } from './names.js';
-import { dayStr, ttsOK, voiceFor, speak as speakTTS, ic, wic, listenOnce, speechMatches, confetti, initFx, sparkleAt, flyText, reducedMotion } from './util.js';
+import { dayStr, ttsOK, voiceFor, speak as speakTTS, ic, wic, listenOnce, speechMatches, confetti, initFx, voiceTipHTML, wireVoiceTip, sparkleAt, flyText, reducedMotion } from './util.js';
 import { sfx, armAudio, setMusic, setSfx } from './sound.js';
 import { openDrama } from './drama.js';
 import { renderMatch, renderSpeed } from './games.js';
@@ -203,6 +203,7 @@ views.onboard = () => {
           <span class="pact-env" aria-hidden="true"><i class="pact-env-back"></i><i class="pact-env-paper"></i><i class="pact-env-front"></i><i class="pact-env-flap"></i><span class="pact-wax">${ic('star')}</span></span>
           <span class="pact-tap">${ic('heart')}點一下，打開魔法信</span>
         </button>
+        ${voiceTipHTML('pact-voice')}
       </section>` : ''}
       <form class="pact-paper" id="obForm" ${first ? 'hidden' : ''}>
         <div class="pact-wrap">${MAGIC_CIRCLE}
@@ -226,6 +227,7 @@ views.onboard = () => {
         </div>
         <i class="pact-shine" aria-hidden="true"></i></div>
         <button type="submit" class="btn primary big pact-go" id="ob-go">${first ? `${ic('star')}簽下魔法契約` : '重新簽名・儲存'}</button>
+        ${voiceTipHTML('pact-voice')}
       </form>
       ${first ? `<section class="pact-done" id="pactDone" hidden>
         <p class="pact-kicker">CONTRACT COMPLETE</p>
@@ -238,6 +240,7 @@ views.onboard = () => {
       ${COPYRIGHT}
     </div>`;
   const scene = $app.querySelector('#pactScene');
+  wireVoiceTip($app);
   const form = $app.querySelector('#obForm');
   const bindPills = (id, k) => $app.querySelectorAll(`#${id} button`).forEach((b) => b.onclick = () => {
     draft[k] = b.dataset.v;

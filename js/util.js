@@ -172,6 +172,21 @@ export const stopSpeaking = () => { speakGen++; clearTimeout(queueTimer); return
 // ───────── 跟讀（語音辨識） ─────────
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const sttOK = !!Rec;
+
+// ───────── 另開瀏覽器的提醒：LINE、IG、FB、Threads 等 App 裡的內建瀏覽器多半沒有語音 ─────────
+export const inAppBrowser = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|Barcelona|MicroMessenger|KAKAOTALK|; wv\)/i.test(navigator.userAgent);
+const VOICE_TIP_T = '要聽老師說話、用說的上課，請在 Chrome、Safari 或 Edge 打開。從 LINE、IG 點進來的話，按右上角「⋯」選「用瀏覽器開啟」。';
+export const voiceTipHTML = (extra = '') => `<div class="voice-tip ${inAppBrowser ? 'warn' : ''} ${extra}" role="note">
+  ${ic('speaker', 'voice-tip-ic')}<p>${inAppBrowser ? '<b>現在這裡沒有語音！</b>' : '<b>語音小提醒</b>'}${VOICE_TIP_T}</p>
+  ${inAppBrowser ? '<button type="button" class="pill-btn voice-tip-copy">複製網址</button>' : ''}</div>`;
+// 「複製網址」按鈕：貼到 Chrome／Safari 就能開
+export function wireVoiceTip($root) {
+  $root.querySelectorAll('.voice-tip-copy').forEach((b) => b.onclick = async () => {
+    const url = location.origin + location.pathname;
+    try { await navigator.clipboard.writeText(url); toast('網址複製好了，貼到 Chrome 或 Safari 打開'); }
+    catch { prompt('長按複製這個網址，貼到 Chrome 或 Safari 打開', url); }
+  });
+}
 const norm = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 // 小遊戲、閃卡用的收音（跟上課的收音一樣穩）：
 // 先停掉老師的聲音、等一下再開麥克風；連續收音直到說完停頓 1 秒；

@@ -5,7 +5,7 @@
 //   #/talk/drill           語音特訓（舊字隨機抽考、舊句子再練一次）
 import { LEVELS, WORDS, STORIES, TEASERS, BADGES, INTROS } from './course.js';
 import * as store from './store.js';
-import { esc, ic, wic, pick, shuffle, sleep, speakAsync, stopSpeaking, ttsOK, dayStr, confetti, micEvent } from './util.js';
+import { esc, ic, wic, pick, shuffle, sleep, speakAsync, stopSpeaking, ttsOK, dayStr, confetti, micEvent, voiceTipHTML, wireVoiceTip } from './util.js';
 import { rewardForDay, stillForDay, rewardHTML } from './rewards.js';
 import { sfx, duck } from './sound.js';
 import { openDrama, closeDrama, openStage, panelSrcs } from './drama.js';
@@ -986,15 +986,14 @@ export function renderTalk($app, arg = '') {
   const paintSpeed = () => { q('#speedBtn').textContent = slow() ? '慢速 ✓' : '正常速度'; };
   paintSpeed();
   q('#speedBtn').onclick = () => { store.get().settings.slow = !slow(); store.save(); paintSpeed(); };
-  if (!Rec) {
-    const note = q('#talkNote');
-    note.hidden = false;
-    note.textContent = '這個瀏覽器不能用麥克風聽你說話。請用 Microsoft Edge 打開這個 App（網址 http://localhost:5173），就能用說的上課。';
-  }
+  // 另開瀏覽器才有語音：一直放在留言板上提醒（在 LINE、IG 裡或不能收音時會變醒目）
+  q('#talkNote').insertAdjacentHTML('afterend', voiceTipHTML(`talk-voice${Rec ? '' : ' warn'}`));
+  wireVoiceTip($app);
   q('#orb').onclick = async () => {
     const state = q('#orb').dataset.state;
     if (orbAction()) return; // 老師說話中→打斷換你說；麥克風沒開成功→只重開麥克風
     if (state !== 'idle' || !Rec) return;
+    $app.querySelector('.talk-voice:not(.warn)')?.remove(); // 開始上課就收起一般提醒，留言板空間給對話
     stopTalk();
     const my = session;
     q('#tLog').replaceChildren();

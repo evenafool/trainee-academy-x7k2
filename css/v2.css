@@ -312,3 +312,16 @@ svg.me-doll { overflow: visible; }
   .dress-tip { right: 12px; bottom: 228px; }
 }
 @media (min-width: 641px) { .dress-cats { flex-wrap: wrap; overflow: visible; } }
+
+/* v125 另開瀏覽器才有語音的提醒（魔法契約頁、語音教室） */
+.voice-tip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px auto 0; max-width: 460px; padding: 10px 14px; border-radius: 16px; background: #fffaf3; border: 2px dashed #e8b9c2; color: #6b4a52; font-size: 13px; line-height: 1.55; text-align: left; box-shadow: 0 4px 12px rgba(120, 70, 80, .12); }
+.voice-tip p { margin: 0; flex: 1 1 200px; }
+.voice-tip b { display: block; color: #c4577a; font-size: 14px; }
+.voice-tip-ic { width: 30px; height: 30px; flex: none; }
+.voice-tip.warn { background: #fff0f4; border: 2px solid #e64b8b; animation: voiceTipPulse 2.4s ease-in-out infinite; }
+.voice-tip.warn b { color: #d13a73; }
+.voice-tip-copy { flex: none; margin-left: auto; }
+.pact-voice { position: relative; z-index: 2; }
+.talk-voice { margin: 0; max-width: none; }
+@keyframes voiceTipPulse { 50% { box-shadow: 0 0 0 5px rgba(230, 75, 139, .18); } }
+@media (prefers-reduced-motion: reduce) { .voice-tip.warn { animation: none; } }
