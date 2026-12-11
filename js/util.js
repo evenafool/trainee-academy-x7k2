@@ -191,7 +191,7 @@ export function mountVoiceBar() {
   const bar = document.createElement('div');
   bar.className = 'voice-bar';
   bar.setAttribute('role', 'alert');
-  bar.innerHTML = `${ic('speaker', 'voice-tip-ic')}<p><b>${inAppBrowser ? '這裡聽不到老師的聲音' : '這個瀏覽器沒有完整語音'}</b>請用 Chrome 或 Safari 打開${inAppBrowser ? '：按右上角「⋯」→「用瀏覽器開啟」' : ''}</p><button type="button" class="voice-tip-copy">複製網址</button>`;
+  bar.innerHTML = `${ic('speaker', 'voice-tip-ic')}<p><b>${inAppBrowser ? '這裡聽不到老師的聲音' : '這個瀏覽器沒有完整語音'}</b>請用 Chrome、Edge 或 Safari 打開${inAppBrowser ? '：按右上角「⋯」→「用瀏覽器開啟」' : ''}</p><button type="button" class="voice-tip-copy">複製網址</button>`;
   document.body.prepend(bar);
   document.body.classList.add('has-voice-bar');
   wireVoiceTip(bar);
@@ -200,8 +200,8 @@ export function mountVoiceBar() {
 export function wireVoiceTip($root) {
   $root.querySelectorAll('.voice-tip-copy').forEach((b) => b.onclick = async () => {
     const url = location.origin + location.pathname;
-    try { await navigator.clipboard.writeText(url); toast('網址複製好了，貼到 Chrome 或 Safari 打開'); }
-    catch { prompt('長按複製這個網址，貼到 Chrome 或 Safari 打開', url); }
+    try { await navigator.clipboard.writeText(url); toast('網址複製好了，貼到 Chrome、Edge 或 Safari 打開'); }
+    catch { prompt('長按複製這個網址，貼到 Chrome、Edge 或 Safari 打開', url); }
   });
 }
 const norm = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
