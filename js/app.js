@@ -1,7 +1,7 @@
 import { STAGES, SUBJECTS, DECKS, RANKS, ACCENTS, CHEERS_RIGHT, CHEERS_WRONG } from './data.js';
 import { LEVELS, WORDS, STORIES, TEASERS, CHAPTERS, KEEPSAKES } from './course.js';
 import { applyNames, DEFAULT_NAMES } from './names.js';
-import { dayStr, ttsOK, voiceFor, speak as speakTTS, ic, wic, listenOnce, speechMatches, confetti, initFx, voiceTipHTML, wireVoiceTip, sparkleAt, flyText, reducedMotion } from './util.js';
+import { dayStr, ttsOK, voiceFor, speak as speakTTS, ic, wic, listenOnce, speechMatches, confetti, initFx, voiceTipHTML, wireVoiceTip, mountVoiceBar, sparkleAt, flyText, reducedMotion } from './util.js';
 import { sfx, armAudio, setMusic, setSfx } from './sound.js';
 import { openDrama } from './drama.js';
 import { renderMatch, renderSpeed } from './games.js';
@@ -1207,6 +1207,7 @@ window.addEventListener('hashchange', route);
 applyAccent();
 armAudio();
 initFx();
+mountVoiceBar();
 route();
 initCloud();
 // 有朋友傳新訊息：「我的」分頁和好友入口亮紅點

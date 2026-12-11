@@ -184,6 +184,18 @@ export const voiceTipHTML = (extra = '', mic = false) => {
   ${ic('speaker', 'voice-tip-ic')}<p><b>${inAppBrowser ? '現在這裡沒有語音！' : '這個瀏覽器沒有語音'}</b>${VOICE_TIP_T}</p>
   <button type="button" class="pill-btn voice-tip-copy">複製網址</button></div>`;
 };
+// 全站最上方的固定提示條：沒有語音的地方（App 內建瀏覽器、不支援語音的瀏覽器）每一頁都看得到，
+// 直到用 Chrome／Safari 打開（偵測到有語音）才不再出現
+export function mountVoiceBar() {
+  if (!inAppBrowser && ttsOK && Rec) return;
+  const bar = document.createElement('div');
+  bar.className = 'voice-bar';
+  bar.setAttribute('role', 'alert');
+  bar.innerHTML = `${ic('speaker', 'voice-tip-ic')}<p><b>${inAppBrowser ? '這裡聽不到老師的聲音' : '這個瀏覽器沒有完整語音'}</b>請用 Chrome 或 Safari 打開${inAppBrowser ? '：按右上角「⋯」→「用瀏覽器開啟」' : ''}</p><button type="button" class="voice-tip-copy">複製網址</button>`;
+  document.body.prepend(bar);
+  document.body.classList.add('has-voice-bar');
+  wireVoiceTip(bar);
+}
 // 「複製網址」按鈕：貼到 Chrome／Safari 就能開
 export function wireVoiceTip($root) {
   $root.querySelectorAll('.voice-tip-copy').forEach((b) => b.onclick = async () => {

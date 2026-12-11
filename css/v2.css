@@ -325,3 +325,11 @@ svg.me-doll { overflow: visible; }
 .talk-voice { margin: 0; max-width: none; }
 @keyframes voiceTipPulse { 50% { box-shadow: 0 0 0 5px rgba(230, 75, 139, .18); } }
 @media (prefers-reduced-motion: reduce) { .voice-tip.warn { animation: none; } }
+/* 全站固定提示條（沒有語音時才出現） */
+.voice-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 9999; display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: linear-gradient(90deg, #e64b8b, #c4577a); color: #fff; font-size: 13px; line-height: 1.45; box-shadow: 0 4px 14px rgba(120, 40, 70, .3); }
+.voice-bar p { margin: 0; flex: 1; }
+.voice-bar b { display: block; font-size: 15px; }
+.voice-bar .voice-tip-ic { width: 28px; height: 28px; flex: none; background: #fff; border-radius: 50%; padding: 3px; }
+.voice-bar .voice-tip-copy { flex: none; border: 0; border-radius: 999px; padding: 8px 14px; background: #fff; color: #c4577a; font-weight: 800; font-size: 13px; cursor: pointer; }
+body.has-voice-bar { padding-top: calc(64px + env(safe-area-inset-top)); }
+body.has-voice-bar .voice-tip { display: none; }
