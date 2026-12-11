@@ -176,9 +176,14 @@ export const sttOK = !!Rec;
 // ───────── 另開瀏覽器的提醒：LINE、IG、FB、Threads 等 App 裡的內建瀏覽器多半沒有語音 ─────────
 export const inAppBrowser = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|Barcelona|MicroMessenger|KAKAOTALK|; wv\)/i.test(navigator.userAgent);
 const VOICE_TIP_T = '要聽老師說話、用說的上課，請在 Chrome、Safari 或 Edge 打開。從 LINE、IG 點進來的話，按右上角「⋯」選「用瀏覽器開啟」。';
-export const voiceTipHTML = (extra = '') => `<div class="voice-tip ${inAppBrowser ? 'warn' : ''} ${extra}" role="note">
-  ${ic('speaker', 'voice-tip-ic')}<p>${inAppBrowser ? '<b>現在這裡沒有語音！</b>' : '<b>語音小提醒</b>'}${VOICE_TIP_T}</p>
-  ${inAppBrowser ? '<button type="button" class="pill-btn voice-tip-copy">複製網址</button>' : ''}</div>`;
+// 只在「沒有語音」的地方出現：App 內建瀏覽器、或瀏覽器本身不能念／不能收音（mic=true 時也檢查收音）
+// 用 Chrome、Safari 正常打開就偵測得到語音，提醒自動不出現
+export const voiceTipHTML = (extra = '', mic = false) => {
+  if (!inAppBrowser && ttsOK && (!mic || Rec)) return '';
+  return `<div class="voice-tip warn ${extra}" role="note">
+  ${ic('speaker', 'voice-tip-ic')}<p><b>${inAppBrowser ? '現在這裡沒有語音！' : '這個瀏覽器沒有語音'}</b>${VOICE_TIP_T}</p>
+  <button type="button" class="pill-btn voice-tip-copy">複製網址</button></div>`;
+};
 // 「複製網址」按鈕：貼到 Chrome／Safari 就能開
 export function wireVoiceTip($root) {
   $root.querySelectorAll('.voice-tip-copy').forEach((b) => b.onclick = async () => {
